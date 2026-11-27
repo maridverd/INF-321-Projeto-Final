@@ -1,0 +1,139 @@
+defmodule Wormboxd.Estantes do
+  @moduledoc """
+  The Estantes context.
+  """
+
+  import Ecto.Query, warn: false
+  alias Wormboxd.Repo
+
+  alias Wormboxd.Estantes.ItemEstante
+
+  @doc """
+  Returns the list of estante.
+
+  ## Examples
+
+      iex> list_estante()
+      [%ItemEstante{}, ...]
+
+  """
+  def list_estante do
+    Repo.all(ItemEstante)
+  end
+
+  @doc """
+  Gets a single item_estante.
+
+  Raises `Ecto.NoResultsError` if the Item estante does not exist.
+
+  ## Examples
+
+      iex> get_item_estante!(123)
+      %ItemEstante{}
+
+      iex> get_item_estante!(456)
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_item_estante!(id), do: Repo.get!(ItemEstante, id)
+
+  @doc """
+  Creates a item_estante.
+
+  ## Examples
+
+      iex> create_item_estante(%{field: value})
+      {:ok, %ItemEstante{}}
+
+      iex> create_item_estante(%{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def create_item_estante(attrs) do
+    %ItemEstante{}
+    |> ItemEstante.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a item_estante.
+
+  ## Examples
+
+      iex> update_item_estante(item_estante, %{field: new_value})
+      {:ok, %ItemEstante{}}
+
+      iex> update_item_estante(item_estante, %{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def update_item_estante(%ItemEstante{} = item_estante, attrs) do
+    item_estante
+    |> ItemEstante.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a item_estante.
+
+  ## Examples
+
+      iex> delete_item_estante(item_estante)
+      {:ok, %ItemEstante{}}
+
+      iex> delete_item_estante(item_estante)
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def delete_item_estante(%ItemEstante{} = item_estante) do
+    Repo.delete(item_estante)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking item_estante changes.
+
+  ## Examples
+
+      iex> change_item_estante(item_estante)
+      %Ecto.Changeset{data: %ItemEstante{}}
+
+  """
+  def change_item_estante(%ItemEstante{} = item_estante, attrs \\ %{}) do
+    ItemEstante.changeset(item_estante, attrs)
+  end
+
+  @doc """
+  Itens da estante do usuário com um status (:lendo, :lido, :quero_ler),
+  com o livro e o autor carregados. Os mais recentes primeiro.
+  """
+  def itens_por_status(usuario_id, status) do
+    from(e in ItemEstante,
+      where: e.usuario_id == ^usuario_id and e.status == ^status,
+      order_by: [desc: e.updated_at],
+      preload: [livro: :autor]
+    )
+    |> Repo.all()
+  end
+
+  @doc "Só os livros de um status (ex. a prateleira \"Lendo Agora\" da Home)."
+  def livros_por_status(usuario_id, status) do
+    usuario_id |> itens_por_status(status) |> Enum.map(& &1.livro)
+  end
+
+  @doc "O item da estante de um usuário para um livro, ou nil."
+  def get_item(usuario_id, livro_id),
+    do: Repo.get_by(ItemEstante, usuario_id: usuario_id, livro_id: livro_id)
+
+  @doc "Coloca o livro na estante ou muda o status/progresso, se já estiver lá."
+  def definir_status(usuario_id, livro_id, attrs) do
+    (get_item(usuario_id, livro_id) || %ItemEstante{usuario_id: usuario_id, livro_id: livro_id})
+    |> ItemEstante.changeset(attrs)
+    |> Repo.insert_or_update()
+  end
+
+  @doc "Tira o livro da estante."
+  def remover(usuario_id, livro_id) do
+    from(e in ItemEstante, where: e.usuario_id == ^usuario_id and e.livro_id == ^livro_id)
+    |> Repo.delete_all()
+  end
+end

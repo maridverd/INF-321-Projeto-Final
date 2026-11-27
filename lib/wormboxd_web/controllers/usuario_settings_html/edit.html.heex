@@ -1,0 +1,72 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  pagina={:configuracoes}
+>
+  <div class="settings">
+    <h1 class="settings-title">Conta e senha</h1>
+
+    <.form
+      :let={f}
+      for={@email_changeset}
+      action={~p"/usuarios/settings"}
+      id="update_email"
+      class="settings-card"
+    >
+      <div class="settings-card-header">
+        <h2>E-mail</h2>
+        <p>Enviaremos um link para o novo endereço para confirmar a troca.</p>
+      </div>
+      <input type="hidden" name="action" value="update_email" />
+      <div class="settings-form">
+        <.input
+          field={f[:email]}
+          type="email"
+          label="E-mail"
+          autocomplete="username"
+          spellcheck="false"
+          required
+        />
+      </div>
+      <div class="settings-actions">
+        <.link href={~p"/configuracoes"} class="btn btn-ghost">Voltar ao perfil</.link>
+        <button class="btn btn-primary">Trocar e-mail</button>
+      </div>
+    </.form>
+
+    <.form
+      :let={f}
+      for={@password_changeset}
+      action={~p"/usuarios/settings"}
+      id="update_password"
+      class="settings-card settings-card-gap"
+    >
+      <div class="settings-card-header">
+        <h2>Senha</h2>
+        <p>Use pelo menos 12 caracteres.</p>
+      </div>
+      <input type="hidden" name="action" value="update_password" />
+      <div class="settings-form">
+        <.input
+          field={f[:password]}
+          type="password"
+          label="Nova senha"
+          autocomplete="new-password"
+          spellcheck="false"
+          required
+        />
+        <.input
+          field={f[:password_confirmation]}
+          type="password"
+          label="Confirme a nova senha"
+          autocomplete="new-password"
+          spellcheck="false"
+          required
+        />
+      </div>
+      <div class="settings-actions">
+        <button class="btn btn-primary">Salvar senha</button>
+      </div>
+    </.form>
+  </div>
+</Layouts.app>

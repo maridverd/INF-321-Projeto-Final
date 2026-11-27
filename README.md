@@ -1,16 +1,228 @@
-# React + Vite
+# wormboxd
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Rede social de leitura (um "Letterboxd de livros") — projeto final da disciplina INF-321 (UFV).
+Feito em **Elixir + Phoenix 1.8** com **controllers e templates HEEx** (sem LiveView) e banco **PostgreSQL** via **Ecto**.
 
-Currently, two official plugins are available:
+O front foi feito primeiro em React; ele está em [`react-legacy/`](react-legacy/) como referência de layout e comportamento. Cada tela do React tem a sua versão em Phoenix (tabela [Telas](#telas)).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Como rodar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Pré-requisitos: Erlang/OTP 29, Elixir 1.20 e PostgreSQL com usuário `postgres` / senha `postgres` (outra senha → ajuste `config/dev.exs`).
 
-## Expanding the Oxlint configuration
+```powershell
+mix setup          # dependências, esbuild, cria o banco, migra e roda os seeds
+mix phx.server     # http://localhost:4000
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+**Login de teste:** `marina@email.com` / `wormboxd1234`.
+Os 16 usuários da comunidade (quem escreveu as resenhas) usam a mesma senha, com e-mail `<username>@exemplo.com` (ex.: `anabeatriz@exemplo.com`).
+
+| Comando | O que faz |
+| --- | --- |
+| `mix ecto.reset` | apaga o banco, cria de novo, migra e roda os seeds |
+| `mix run priv/repo/seeds.exs` | só repopula (o seeds apaga tudo antes de inserir) |
+| `iex.bat -S mix` | console com o app carregado (no PowerShell é `iex.bat`, não `iex`) |
+| `mix phx.routes` | lista as rotas |
+
+E-mails (link de acesso, troca de e-mail) não são enviados de verdade em desenvolvimento: aparecem em [`/dev/mailbox`](http://localhost:4000/dev/mailbox).
+
+### Problemas comuns no Windows
+
+- **`mix` não é reconhecido** no terminal do VS Code: feche o VS Code inteiro e abra de novo (ele só lê o PATH ao abrir).
+- **`relação "usuarios" já existe`** ao migrar: sobrou um banco antigo → `mix ecto.reset` (com o servidor parado).
+- **`FORMATTER ERROR` no log**: o Postgres manda mensagens em português e o logger não lê os acentos. No `psql`: `ALTER SYSTEM SET lc_messages = 'C'; SELECT pg_reload_conf();`
+- **Aviso de symlinks**: rode o terminal como administrador uma vez e suba o servidor nele.
+
+---
+
+## Telas
+
+| Tela (React) | Rota | Controller |
+| --- | --- | --- |
+| Login | `/usuarios/log-in` | `UsuarioSessionController` (phx.gen.auth) |
+| Cadastro | `/usuarios/register` | `UsuarioRegistrationController` |
+| Home | `/` | `HomeController` |
+| Livro | `/livros/:id` | `LivroController` |
+| Autor | `/autores/:slug` (ex.: `/autores/clarice-lispector`) | `AutorController` |
+| Perfil | `/perfil` | `PerfilController` |
+| Pesquisa | `/pesquisa?q=...&genero=...` | `PesquisaController` |
+| Configurações | `/configuracoes` | `ConfiguracoesController` |
+| Conta e senha (trocar e-mail/senha) | `/usuarios/settings` | `UsuarioSettingsController` (phx.gen.auth) |
+
+Tudo exceto Login e Cadastro exige login; sem login, a pessoa é mandada para `/usuarios/log-in`.
+
+**Modal do livro**: no React era um `useState`; aqui é a URL. Em Home, Perfil, Pesquisa e na página do livro, `?livro=3` abre o modal e `?livro=3&avaliar=1` abre no modo avaliar (`WormboxdWeb.ModalLivro`). O formulário de avaliação faz `POST /livros/:id/avaliacao` e volta para a mesma tela.
+
+---
+
+## Estrutura do código
+
+```
+lib/
+  wormboxd/                         # regras de negócio e banco (contextos do Ecto)
+    contas.ex, contas/usuario.ex    #   usuários, login, cadastro e perfil
+    catalogo.ex                     #   livros, autores, obras, gêneros, busca, recomendados, notas
+    estantes.ex                     #   estante do usuário (lendo / lido / quero ler)
+    avaliacoes.ex                   #   notas e resenhas
+  wormboxd_web/                     # parte web
+    router.ex                       #   rotas
+    modal_livro.ex                  #   abre o modal do livro pela URL
+    components/layouts.ex           #   Layout (Sidebar + Header)
+    components/componentes.ex       #   ícones, estrelas, cards, prateleira, modal, botão Voltar
+    controllers/                    #   um controller + templates (pasta *_html/) por tela
+assets/css/app.css                  # todo o CSS (os .css do React juntos + ajustes no fim)
+assets/js/app.js                    # o JS: modal, estrelas, contadores, buscas recentes, telefone, foto
+priv/repo/migrations/               # criação das tabelas
+priv/repo/seeds.exs                 # dados de exemplo (vindos de react-legacy/src/data)
+```
+
+Regra do grupo: **controller não fala com o `Repo` direto** — toda consulta é uma função de um contexto (`Catalogo`, `Avaliacoes`...), e o controller só chama essa função.
+
+---
+
+## Banco de dados
+
+9 tabelas. Todas têm `id` e `inserted_at`/`updated_at`, exceto `livro_generos` (tabela de ligação, sem id próprio).
+
+```mermaid
+erDiagram
+  USUARIOS ||--o{ USUARIOS_TOKENS : "tem sessões"
+  USUARIOS ||--o{ ESTANTE : "guarda"
+  LIVROS ||--o{ ESTANTE : "está em"
+  USUARIOS ||--o{ AVALIACOES : "escreve"
+  LIVROS ||--o{ AVALIACOES : "recebe"
+  AUTORES ||--o{ LIVROS : "escreveu"
+  AUTORES ||--o{ OBRAS : "outras obras"
+  LIVROS ||--o{ LIVRO_GENEROS : ""
+  GENEROS ||--o{ LIVRO_GENEROS : ""
+  USUARIOS {
+    bigint id PK
+    citext email UK
+    string hashed_password
+    string nome
+    string username UK
+    string telefone
+    text bio
+    string foto
+  }
+  USUARIOS_TOKENS {
+    bigint id PK
+    bigint usuario_id FK
+    binary token
+    string context
+  }
+  AUTORES {
+    bigint id PK
+    string slug UK
+    string nome UK
+    string foto
+    string ocupacao
+    date nascimento
+    string local
+    date falecimento
+    text bio
+  }
+  OBRAS {
+    bigint id PK
+    bigint autor_id FK
+    string titulo
+    integer ano
+  }
+  LIVROS {
+    bigint id PK
+    string titulo
+    text sinopse
+    string capa
+    integer ano
+    integer paginas
+    bigint autor_id FK
+  }
+  GENEROS {
+    bigint id PK
+    string nome UK
+  }
+  LIVRO_GENEROS {
+    bigint livro_id PK, FK
+    bigint genero_id PK, FK
+  }
+  ESTANTE {
+    bigint id PK
+    bigint usuario_id FK
+    bigint livro_id FK
+    string status
+    integer progresso
+  }
+  AVALIACOES {
+    bigint id PK
+    bigint usuario_id FK
+    bigint livro_id FK
+    float nota
+    text resenha
+  }
+```
+
+| Tabela | Para que serve | Regras importantes |
+| --- | --- | --- |
+| `usuarios` | conta + perfil | `email` e `username` únicos; `nome` e `username` obrigatórios; `telefone` só com dígitos; `foto` guarda o **caminho** do arquivo; senha com no mínimo 12 caracteres |
+| `usuarios_tokens` | sessões e links de acesso (phx.gen.auth) | não mexer |
+| `autores` | página do autor | `slug` (vai na URL) e `nome` únicos; o slug é gerado do nome se não for informado |
+| `obras` | "Outras obras" do autor (fora do catálogo) | apagadas junto com o autor |
+| `livros` | catálogo | `titulo` e `autor_id` obrigatórios; `paginas > 0`; não dá para apagar autor que ainda tem livros (`RESTRICT`) |
+| `generos` | os 12 gêneros da Pesquisa | `nome` único |
+| `livro_generos` | ligação N:N livro ↔ gênero | chave = o par (`livro_id`, `genero_id`) |
+| `estante` | livros de cada usuário | `status` ∈ `lendo`, `lido`, `quero_ler`; `progresso` de 0 a 100 (opcional); um livro uma vez por usuário |
+| `avaliacoes` | nota e resenha | `nota` de 0,5 a 5, de meia em meia (`CHECK` no banco); uma avaliação por usuário e livro |
+
+Apagar um usuário apaga junto a estante e as avaliações dele (`ON DELETE CASCADE`).
+
+**O que não é tabela** (é consulta):
+
+| Na tela | Função |
+| --- | --- |
+| "Lendo Agora" (Home e Perfil), "Quero ler" | `Estantes.itens_por_status/2`, `Estantes.livros_por_status/2` |
+| "Recomendados" / "Sugestões": maior média que o usuário não tem na estante | `Catalogo.recomendados/2` |
+| Média, total e distribuição das notas (página do livro) | `Catalogo.resumo_notas/1` |
+| Avaliações e nota média do autor | `Catalogo.resumo_autor/1` |
+| Busca por título/autor e gênero | `Catalogo.buscar_livros/2` |
+| Estatísticas do Perfil, "Livros lidos" | calculadas no `PerfilController` |
+| Buscas recentes | ficam no navegador (`localStorage`), como no React |
+
+### Mudando o banco
+
+1. Nunca edite uma migration que já foi para o GitHub — crie outra: `mix ecto.gen.migration nome_da_mudanca`.
+2. Atualize o schema (`lib/wormboxd/.../*.ex`) e o changeset.
+3. Se precisar de dados, atualize o `priv/repo/seeds.exs`.
+4. Quem puxar a mudança roda `mix ecto.migrate` (ou `mix ecto.reset`).
+
+---
+
+## O que já está pronto
+
+- [x] Todas as telas do React: Login, Cadastro, Home, Livro, Autor, Perfil, Pesquisa e Configurações
+- [x] Login com senha, link de acesso por e-mail ("Esqueci minha senha"), trocar e-mail e senha
+- [x] Avaliar livro (estrelas de meia em meia + resenha) salvando no banco, pelo modal
+- [x] Editar perfil com upload de foto
+- [x] Banco com as 9 tabelas, restrições e seeds com os dados do React
+
+## O que falta (para dividir no grupo)
+
+- [ ] **Botões de estante** ("Lendo", "Lido", "Quero ler") no modal ou na página do livro. A função existe: `Estantes.definir_status(usuario_id, livro_id, %{status: :lendo})` — falta rota, ação e botões. Sem isso, "Lendo Agora" e "Quero ler" só mudam pelos seeds.
+- [ ] **Atualizar o progresso** de leitura (0–100%) do "Lendo agora" no Perfil.
+- [ ] **"Ver todos"** das prateleiras da Home (hoje o link não leva a lugar nenhum, como no React).
+- [ ] **Capas e fotos de autor**: os campos existem (`livros.capa`, `autores.foto`), falta cadastrar as imagens.
+- [ ] **Busca enquanto digita** na Pesquisa (no React atualizava a cada letra; aqui é ao apertar Enter).
+- [ ] **Amigos e notificações**: o botão da sidebar e o sino ainda não fazem nada (as tabelas ficaram de fora do banco por enquanto).
+- [ ] **Testes**: os gerados pelo phx.gen.auth criam usuário só com e-mail; ajustar `test/support/fixtures/contas_fixtures.ex` para mandar `nome`, `username`, `telefone` e senha.
+
+## Fluxo de trabalho no git
+
+```powershell
+git pull                          # antes de começar
+git checkout -b minha-tarefa      # uma branch por tarefa
+# ... trabalha, testa com mix phx.server ...
+git add -A
+git commit -m "Descreve o que mudou"
+git push -u origin minha-tarefa   # e abre um Pull Request
+```

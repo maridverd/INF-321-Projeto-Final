@@ -1,0 +1,109 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="livro-page">
+    <.botao_voltar />
+
+    <%!-- ---------- Informações do livro ---------- --%>
+    <section class="livro-card">
+      <div class="livro-capa">
+        <img :if={@livro.capa} src={@livro.capa} alt={"Capa de #{@livro.titulo}"} />
+      </div>
+
+      <div class="livro-main">
+        <h1 class="livro-titulo">{@livro.titulo}</h1>
+        <p class="livro-autor">
+          por <.link href={~p"/autores/#{@livro.autor.slug}"}>{@livro.autor.nome}</.link>
+        </p>
+
+        <ul :if={@livro.generos != []} class="livro-generos" aria-label="Gêneros">
+          <li :for={g <- @livro.generos} class="livro-genero">{g.nome}</li>
+        </ul>
+
+        <div class="livro-nota">
+          <.estrelas value={@resumo.media || 0} size={24} />
+          <strong>{if @resumo.total > 0, do: formatar_nota(@resumo.media), else: "–"}</strong>
+          <span class="livro-nota-total">{total_avaliacoes(@resumo.total)}</span>
+        </div>
+
+        <dl class="livro-meta">
+          <div :if={@livro.paginas}>
+            <dt>Páginas</dt>
+            <dd>{@livro.paginas}</dd>
+          </div>
+          <div :if={@livro.ano}>
+            <dt>Publicação</dt>
+            <dd>{@livro.ano}</dd>
+          </div>
+          <div>
+            <dt>Avaliações</dt>
+            <dd>{milhar(@resumo.total)}</dd>
+          </div>
+        </dl>
+
+        <div class="livro-acoes">
+          <.link href={@avaliar_href} class="btn btn-primary">
+            {if @minha_avaliacao, do: "Editar minha avaliação", else: "★ Avaliar"}
+          </.link>
+          <.link href={~p"/autores/#{@livro.autor.slug}"} class="btn btn-soft">Sobre o autor</.link>
+        </div>
+      </div>
+    </section>
+
+    <%!-- ---------- Sinopse ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header"><h2>Sinopse</h2></div>
+      <p class={["livro-sinopse", !@livro.sinopse && "vazia"]}>
+        {@livro.sinopse || "Sinopse ainda não cadastrada."}
+      </p>
+    </section>
+
+    <%!-- ---------- Avaliações ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header"><h2>Avaliações</h2></div>
+
+      <div :if={@resumo.total > 0} class="livro-resumo">
+        <div class="livro-resumo-media">
+          <span class="livro-resumo-numero">{formatar_nota(@resumo.media)}</span>
+          <.estrelas value={@resumo.media} size={20} />
+          <span class="livro-nota-total">{total_avaliacoes(@resumo.total)}</span>
+        </div>
+        <.distribuicao votos={@resumo.votos} total={@resumo.total} />
+      </div>
+      <p :if={@resumo.total == 0} class="livro-vazio">
+        Este livro ainda não foi avaliado. Seja a primeira pessoa!
+      </p>
+
+      <ul :if={@minha_avaliacao || @resenhas != []} class="livro-resenhas">
+        <.resenha
+          :if={@minha_avaliacao}
+          voce
+          nome={@current_scope.usuario.nome}
+          nota={@minha_avaliacao.nota}
+          texto={@minha_avaliacao.resenha}
+          data={@minha_avaliacao.updated_at}
+        />
+        <.resenha
+          :for={r <- @resenhas}
+          nome={r.usuario.nome}
+          nota={r.nota}
+          texto={r.resenha}
+          data={r.updated_at}
+        />
+      </ul>
+    </section>
+
+    <%!-- ---------- Mais do autor ---------- --%>
+    <section :if={@mais_do_autor != []} class="shelf">
+      <div class="shelf-header">
+        <h2>Mais de {@livro.autor.nome}</h2>
+        <.link href={~p"/autores/#{@livro.autor.slug}"} class="see-more">
+          Ver autor <span class="see-more-arrow">→</span>
+        </.link>
+      </div>
+      <div class="shelf-row">
+        <.book_card :for={l <- @mais_do_autor} livro={l} href={~p"/livros/#{l.id}"} />
+      </div>
+    </section>
+
+    <.book_modal :if={@modal} {@modal} />
+  </div>
+</Layouts.app>

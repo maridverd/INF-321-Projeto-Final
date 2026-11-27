@@ -1,0 +1,12 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} pagina={:inicio}>
+  <.shelf
+    titulo="Lendo Agora"
+    livros={@lendo_agora}
+    href={&modal_href(@caminho, &1)}
+    ver_todos
+    vazio="Você ainda não está lendo nenhum livro."
+  />
+  <.shelf titulo="Recomendados" livros={@recomendados} href={&modal_href(@caminho, &1)} ver_todos />
+
+  <.book_modal :if={@modal} {@modal} />
+</Layouts.app>

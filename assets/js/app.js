@@ -1,0 +1,259 @@
+// If you want to use Phoenix channels, run `mix help phx.gen.channel`
+// to get started and then uncomment the line below.
+// import "./user_socket.js"
+
+// You can include dependencies in two ways.
+//
+// The simplest option is to put them in assets/vendor and
+// import them using relative paths:
+//
+//     import "../vendor/some-package.js"
+//
+// Alternatively, you can `npm install some-package --prefix assets` and import
+// them using a path starting with the package name:
+//
+//     import "some-package"
+//
+// If you have dependencies that try to import CSS, esbuild will generate a separate `app.css` file.
+// To load it, simply add a second `<link>` to your `root.html.heex` file.
+
+// Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
+import "phoenix_html"
+// Establish Phoenix Socket and LiveView configuration.
+import {Socket} from "phoenix"
+import {LiveSocket} from "phoenix_live_view"
+import {hooks as colocatedHooks} from "phoenix-colocated/wormboxd"
+import topbar from "../vendor/topbar"
+
+const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
+const liveSocket = new LiveSocket("/live", Socket, {
+  longPollFallbackMs: 2500,
+  params: {_csrf_token: csrfToken},
+  hooks: {...colocatedHooks},
+})
+
+// Show progress bar on live navigation and form submits
+topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
+window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
+
+// connect if there are any LiveViews on the page
+liveSocket.connect()
+
+// expose liveSocket on window for web console debug logs and latency simulation:
+// >> liveSocket.enableDebug()
+// >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session
+// >> liveSocket.disableLatencySim()
+window.liveSocket = liveSocket
+
+// The lines below enable quality of life phoenix_live_reload
+// development features:
+//
+//     1. stream server logs to the browser console
+//     2. click on elements to jump to their definitions in your code editor
+//
+if (process.env.NODE_ENV === "development") {
+  window.addEventListener("phx:live_reload:attached", ({detail: reloader}) => {
+    // Enable server log streaming to client.
+    // Disable with reloader.disableServerLogs()
+    reloader.enableServerLogs()
+
+    // Open configured PLUG_EDITOR at file:line of the clicked element's HEEx component
+    //
+    //   * click with "c" key pressed to open at caller location
+    //   * click with "d" key pressed to open at function component definition location
+    let keyDown
+    window.addEventListener("keydown", e => keyDown = e.key)
+    window.addEventListener("keyup", _e => keyDown = null)
+    window.addEventListener("click", e => {
+      if(keyDown === "c"){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        reloader.openEditorAtCaller(e.target)
+      } else if(keyDown === "d"){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        reloader.openEditorAtDef(e.target)
+      }
+    }, true)
+
+    window.liveReloader = reloader
+  })
+}
+
+
+// ==================================================================
+//  wormboxd — o que no React era estado/efeito e precisa rodar no
+//  navegador. Dados, validação e salvar ficam no servidor.
+// ==================================================================
+
+// ---------- Modal do livro: fecha com Esc ou clicando fora (BookModal.jsx) ----------
+const overlay = document.getElementById("modal-overlay")
+if (overlay) {
+  const fechar = () => { window.location.href = overlay.dataset.fechar || "/" }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar() })
+  overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) fechar() })
+  overlay.querySelector(".modal")?.focus()
+}
+
+// ---------- Estrelas clicáveis, de meia em meia (StarRating.jsx) ----------
+const formatarNota = (n) => n.toLocaleString("pt-BR", {minimumFractionDigits: n % 1 ? 1 : 0})
+
+document.querySelectorAll("[data-star-input]").forEach((stars) => {
+  const input = document.getElementById(stars.dataset.starInput)
+  const texto = document.getElementById(stars.dataset.score)
+  const enviar = stars.closest("form")?.querySelector("[type=submit]")
+  let valor = parseFloat(input.value) || 0
+
+  const pintar = (v) => {
+    stars.querySelectorAll(".star-fill").forEach((fill, i) => {
+      fill.style.width = `${Math.max(0, Math.min(1, v - i)) * 100}%`
+    })
+  }
+
+  const definir = (v) => {
+    valor = v
+    input.value = v > 0 ? v : ""
+    stars.setAttribute("aria-valuenow", v)
+    stars.setAttribute("aria-valuetext", `${formatarNota(v)} de 5 estrelas`)
+    if (texto) texto.textContent = v > 0 ? formatarNota(v) : "—"
+    if (enviar) enviar.disabled = v === 0
+    pintar(v)
+  }
+
+  // Metade esquerda da estrela vale ".5", a direita vale inteiro
+  const valorNoPonteiro = (e, star) => {
+    const {left, width} = star.getBoundingClientRect()
+    const i = Number(star.dataset.index)
+    return e.clientX - left < width / 2 ? i + 0.5 : i + 1
+  }
+
+  stars.querySelectorAll(".star").forEach((star) => {
+    star.addEventListener("mousemove", (e) => pintar(valorNoPonteiro(e, star)))
+    star.addEventListener("click", (e) => {
+      const v = valorNoPonteiro(e, star)
+      definir(v === valor ? 0 : v) // clicar de novo no valor atual zera
+    })
+  })
+  stars.addEventListener("mouseleave", () => pintar(valor))
+
+  // Teclado: setas diminuem/aumentam meia estrela
+  stars.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "ArrowUp"].includes(e.key)) { e.preventDefault(); definir(Math.min(5, valor + 0.5)) }
+    if (["ArrowLeft", "ArrowDown"].includes(e.key)) { e.preventDefault(); definir(Math.max(0, valor - 0.5)) }
+  })
+})
+
+// ---------- Contadores de caracteres (resenha e bio) ----------
+document.querySelectorAll("[data-contador]").forEach((contador) => {
+  const campo = document.getElementById(contador.dataset.contador)
+  if (!campo) return
+  const atualizar = () => { contador.textContent = `${campo.value.length}/${campo.maxLength}` }
+  campo.addEventListener("input", atualizar)
+  atualizar()
+})
+
+// ---------- Botão Voltar (BackButton.jsx): volta no histórico, se houver ----------
+document.querySelectorAll("[data-voltar]").forEach((botao) => {
+  botao.addEventListener("click", (e) => {
+    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
+      e.preventDefault()
+      window.history.back()
+    }
+  })
+})
+
+// ---------- Buscas recentes (buscasRecentes.js), guardadas no navegador ----------
+const CHAVE_RECENTES = "buscas-recentes"
+const lerRecentes = () => { try { return JSON.parse(localStorage.getItem(CHAVE_RECENTES)) ?? [] } catch { return [] } }
+const salvarRecente = (texto) => {
+  const busca = texto.trim()
+  if (!busca) return
+  const lista = [busca, ...lerRecentes().filter((r) => r !== busca)].slice(0, 6)
+  try { localStorage.setItem(CHAVE_RECENTES, JSON.stringify(lista)) } catch { /* sem armazenamento */ }
+}
+
+document.querySelector("form[data-busca]")?.addEventListener("submit", (e) => {
+  const campo = e.target.querySelector("input[name=q]")
+  if (!campo.value.trim()) { e.preventDefault(); return }
+  salvarRecente(campo.value)
+})
+
+const secaoRecentes = document.getElementById("buscas-recentes")
+if (secaoRecentes) {
+  const lista = secaoRecentes.querySelector("[data-lista-recentes]")
+  const recentes = lerRecentes()
+  recentes.forEach((r) => {
+    const chip = document.createElement("a")
+    chip.className = "genre-chip recent"
+    chip.href = `/pesquisa?${new URLSearchParams({q: r})}`
+    chip.textContent = r
+    lista.appendChild(chip)
+  })
+  secaoRecentes.hidden = recentes.length === 0
+  secaoRecentes.querySelector("[data-limpar-recentes]")?.addEventListener("click", () => {
+    try { localStorage.removeItem(CHAVE_RECENTES) } catch { /* ignora */ }
+    secaoRecentes.hidden = true
+  })
+}
+
+// ---------- Login e Cadastro ----------
+// Mostrar/esconder a senha (o olho do Input.Password do antd)
+document.querySelectorAll("[data-mostrar-senha]").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    const campo = botao.parentElement.querySelector("input")
+    campo.type = campo.type === "password" ? "text" : "password"
+  })
+})
+
+// Telefone formatado enquanto digita: (31) 99999-9999
+const formatarTelefone = (valor = "") => {
+  const n = valor.replace(/\D/g, "").slice(0, 11)
+  if (n.length <= 2) return n
+  if (n.length <= 6) return `(${n.slice(0, 2)}) ${n.slice(2)}`
+  if (n.length <= 10) return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`
+  return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`
+}
+document.querySelectorAll("[data-telefone]").forEach((campo) => {
+  campo.value = formatarTelefone(campo.value)
+  campo.addEventListener("input", () => { campo.value = formatarTelefone(campo.value) })
+})
+
+// ---------- Configurações ----------
+const formConfig = document.getElementById("form-configuracoes")
+if (formConfig) {
+  // Botões só habilitam depois que algo mudou (o "alterado" do React)
+  const habilitar = () => {
+    formConfig.querySelectorAll("[data-requer-alteracao]").forEach((b) => { b.disabled = false })
+    formConfig.querySelector(".saved-msg")?.remove()
+  }
+  formConfig.addEventListener("input", habilitar)
+  formConfig.addEventListener("change", habilitar)
+
+  // Cancelar = recarregar com os dados salvos
+  formConfig.querySelectorAll("button[data-href]").forEach((b) => {
+    b.addEventListener("click", () => { window.location.href = b.dataset.href })
+  })
+
+  // Foto: o botão abre o seletor e mostramos uma prévia local antes de salvar
+  const inputFoto = document.getElementById("arquivo-foto")
+  const preview = document.getElementById("foto-preview")
+  document.getElementById("btn-alterar-foto")?.addEventListener("click", () => inputFoto.click())
+  inputFoto?.addEventListener("change", () => {
+    const arquivo = inputFoto.files?.[0]
+    if (arquivo && arquivo.type.startsWith("image/")) preview.src = URL.createObjectURL(arquivo)
+  })
+
+  // O nome de usuário não aceita espaços (igual ao replace do React)
+  const username = document.getElementById("usuario_username")
+  username?.addEventListener("input", () => { username.value = username.value.replace(/\s/g, "") })
+}
+
+// ---------- Mensagens flash somem sozinhas depois de 4s ----------
+document.querySelectorAll(".flash").forEach((flash) => {
+  setTimeout(() => {
+    flash.style.transition = "opacity .3s"
+    flash.style.opacity = "0"
+    setTimeout(() => flash.remove(), 300)
+  }, 4000)
+})

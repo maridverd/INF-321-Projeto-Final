@@ -1,0 +1,61 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="autor-page">
+    <.botao_voltar />
+
+    <%!-- ---------- Informações do autor ---------- --%>
+    <section class="autor-card">
+      <div class="autor-foto">
+        <img src={@autor.foto || ~p"/images/avatar.svg"} alt={"Foto de #{@autor.nome}"} />
+      </div>
+
+      <div class="autor-main">
+        <h1 class="autor-nome">{@autor.nome}</h1>
+        <p class="autor-ocupacao">{@autor.ocupacao}</p>
+
+        <dl class="autor-fatos">
+          <div :for={{rotulo, valor} <- fatos(@autor)} class="autor-fato">
+            <dt>{rotulo}</dt>
+            <dd>{valor}</dd>
+          </div>
+        </dl>
+
+        <p class="autor-bio">{@autor.bio}</p>
+
+        <dl class="autor-stats">
+          <div class="autor-stat">
+            <dt>{if length(@livros) == 1, do: "Livro no catálogo", else: "Livros no catálogo"}</dt>
+            <dd>{length(@livros)}</dd>
+          </div>
+          <div class="autor-stat">
+            <dt>Avaliações</dt>
+            <dd>{milhar(@resumo.total)}</dd>
+          </div>
+          <div class="autor-stat">
+            <dt>Nota média</dt>
+            <dd>{media_br(@resumo.media)}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <%!-- ---------- Livros no catálogo ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header"><h2>Livros de {@autor.nome}</h2></div>
+      <div :if={@livros != []} class="shelf-row">
+        <.book_card :for={l <- @livros} livro={l} href={~p"/livros/#{l.id}"} />
+      </div>
+      <p :if={@livros == []} class="autor-vazio">Ainda não há livros deste autor no catálogo.</p>
+    </section>
+
+    <%!-- ---------- Outras obras (fora do catálogo) ---------- --%>
+    <section :if={@autor.obras != []} class="shelf">
+      <div class="shelf-header"><h2>Outras obras</h2></div>
+      <ul class="autor-obras">
+        <li :for={o <- @autor.obras} class="autor-obra">
+          <span class="autor-obra-titulo">{o.titulo}</span>
+          <span class="autor-obra-ano">{o.ano}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</Layouts.app>

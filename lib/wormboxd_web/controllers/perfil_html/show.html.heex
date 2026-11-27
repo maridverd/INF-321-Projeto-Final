@@ -1,0 +1,109 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} pagina={:perfil}>
+  <div class="profile">
+    <%!-- ---------- Informações do perfil ---------- --%>
+    <section class="profile-card">
+      <div class="profile-photo">
+        <img src={@usuario.foto || ~p"/images/avatar.svg"} alt={"Foto de #{@usuario.nome}"} />
+      </div>
+
+      <div class="profile-main">
+        <div class="profile-top">
+          <div>
+            <h1 class="profile-name">{@usuario.nome}</h1>
+            <p class="profile-username">@{@usuario.username}</p>
+          </div>
+          <.link href={~p"/configuracoes"} class="btn btn-soft">Editar perfil</.link>
+        </div>
+
+        <p :if={@usuario.bio} class="profile-bio">{@usuario.bio}</p>
+        <p :if={!@usuario.bio} class="profile-bio profile-bio-empty">
+          Adicione uma bio em Editar perfil para contar o que você gosta de ler.
+        </p>
+
+        <dl class="profile-stats">
+          <div :for={{rotulo, valor} <- @estatisticas} class="profile-stat">
+            <dt>{rotulo}</dt>
+            <dd>{valor}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <%!-- ---------- Leitura atual ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header"><h2>Lendo agora</h2></div>
+      <div :if={@lendo != []} class="reading-list">
+        <.link :for={item <- @lendo} href={modal_href(@caminho, item.livro)} class="reading-card">
+          <div class="reading-cover">
+            <img :if={item.livro.capa} src={item.livro.capa} alt="" />
+          </div>
+          <div class="reading-info">
+            <p class="reading-title">{item.livro.titulo}</p>
+            <p class="book-author">{item.livro.autor.nome}</p>
+            <div :if={item.progresso} class="reading-progress">
+              <div
+                class="reading-bar"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow={item.progresso}
+                aria-label={"Progresso de leitura de #{item.livro.titulo}"}
+              >
+                <div class="reading-bar-fill" style={"width: #{item.progresso}%"} />
+              </div>
+              <span class="reading-percent">{item.progresso}% lido</span>
+            </div>
+          </div>
+        </.link>
+      </div>
+      <p :if={@lendo == []} class="profile-empty">Você não está lendo nenhum livro no momento.</p>
+    </section>
+
+    <%!-- ---------- Livros lidos ---------- --%>
+    <.shelf
+      titulo="Livros lidos"
+      livros={@lidos}
+      href={&modal_href(@caminho, &1)}
+      vazio="Avalie um livro e ele aparece aqui como lido."
+    />
+
+    <%!-- ---------- Avaliações ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header"><h2>Minhas avaliações</h2></div>
+      <ul :if={@avaliacoes != []} class="avaliacao-lista">
+        <li :for={a <- @avaliacoes}>
+          <.link href={modal_href(@caminho, a.livro)} class="avaliacao-card">
+            <div class="avaliacao-capa">
+              <img :if={a.livro.capa} src={a.livro.capa} alt="" />
+            </div>
+            <div class="avaliacao-corpo">
+              <div class="avaliacao-topo">
+                <p class="avaliacao-titulo">{a.livro.titulo}</p>
+                <div class="avaliacao-nota">
+                  <.estrelas value={a.nota} size={16} />
+                  <span>{formatar_nota(a.nota)}</span>
+                </div>
+              </div>
+              <p class="book-author">{a.livro.autor.nome}</p>
+              <p :if={a.resenha} class="avaliacao-texto">{a.resenha}</p>
+              <p class="avaliacao-data">Avaliado em {data_curta(a.updated_at)}</p>
+            </div>
+          </.link>
+        </li>
+      </ul>
+      <p :if={@avaliacoes == []} class="profile-empty">
+        Abra um livro na Início e deixe sua nota e resenha.
+      </p>
+    </section>
+
+    <%!-- ---------- Quero ler ---------- --%>
+    <.shelf
+      titulo="Quero ler"
+      livros={@quero_ler}
+      href={&modal_href(@caminho, &1)}
+      vazio="Os livros que você salvar para ler depois aparecem aqui."
+    />
+
+    <.book_modal :if={@modal} {@modal} />
+  </div>
+</Layouts.app>

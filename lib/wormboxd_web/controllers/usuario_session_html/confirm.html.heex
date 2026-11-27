@@ -1,0 +1,20 @@
+<main class="login">
+  <section class="login__panel">
+    <img class="login__logo" src={~p"/images/wormbox.svg"} alt="Wormboxd" />
+    <h1 class="login__title">Boas-vindas!</h1>
+    <p class="login__subtitle">Entrando como {@usuario.email}</p>
+
+    <.form for={@form} id="login_form" action={~p"/usuarios/log-in"}>
+      <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
+      <input type="hidden" name={@form[:remember_me].name} value="true" />
+      <div class="login__actions">
+        <button class="btn" type="submit">Entrar</button>
+      </div>
+    </.form>
+  </section>
+
+  <aside class="login__art">
+    <img src={~p"/images/worm.png"} alt="Minhoca de óculos lendo sobre uma pilha de livros" />
+  </aside>
+</main>
+<Layouts.flash_group flash={@flash} />

@@ -1,0 +1,117 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  pagina={:configuracoes}
+>
+  <div class="settings">
+    <h1 class="settings-title">Configurações</h1>
+
+    <.form
+      for={@form}
+      id="form-configuracoes"
+      action={~p"/configuracoes"}
+      method="put"
+      multipart
+      class="settings-card"
+      novalidate
+    >
+      <div class="settings-card-header">
+        <h2>Editar Perfil</h2>
+        <p>Essas informações aparecem no seu perfil.</p>
+      </div>
+
+      <%!-- ---------- Foto ---------- --%>
+      <div class="photo-row">
+        <div class="photo-preview">
+          <img id="foto-preview" src={@form[:foto].value || ~p"/images/avatar.svg"} alt="Foto de perfil" />
+        </div>
+        <div class="photo-actions">
+          <div class="photo-buttons">
+            <button type="button" id="btn-alterar-foto" class="btn btn-soft">Alterar foto</button>
+            <button
+              :if={@form[:foto].value}
+              type="submit"
+              name="usuario[remover_foto]"
+              value="true"
+              class="btn btn-ghost"
+            >
+              Remover
+            </button>
+          </div>
+          <span class={if erro_foto(@form), do: "field-error", else: "field-hint"}>
+            {erro_foto(@form) || "JPG, PNG ou GIF."}
+          </span>
+        </div>
+        <input type="file" id="arquivo-foto" name="usuario[arquivo_foto]" accept="image/*" hidden />
+      </div>
+
+      <%!-- ---------- Campos ---------- --%>
+      <div class="fields-grid">
+        <.campo field={@form[:nome]} label="Nome">
+          <input
+            id={@form[:nome].id}
+            type="text"
+            name={@form[:nome].name}
+            value={@form[:nome].value}
+            aria-invalid={@form[:nome].errors != []}
+            autocomplete="name"
+          />
+        </.campo>
+
+        <.campo field={@form[:username]} label="Nome de usuário">
+          <div class="input-prefix">
+            <span>@</span>
+            <input
+              id={@form[:username].id}
+              type="text"
+              name={@form[:username].name}
+              value={@form[:username].value}
+              aria-invalid={@form[:username].errors != []}
+              autocomplete="username"
+            />
+          </div>
+        </.campo>
+
+        <%!-- O e-mail não é salvo aqui: trocá-lo exige confirmação, que fica em Conta e senha --%>
+        <div class="field">
+          <label for="email-atual">E-mail</label>
+          <input id="email-atual" type="email" value={@current_scope.usuario.email} disabled />
+          <span class="field-hint">
+            Usado para login e notificações.
+            <.link href={~p"/usuarios/settings"}>Trocar e-mail ou senha</.link>
+          </span>
+        </div>
+
+        <.campo field={@form[:bio]} label="Bio">
+          <textarea
+            id={@form[:bio].id}
+            name={@form[:bio].name}
+            rows="3"
+            maxlength="160"
+            placeholder="Conte um pouco sobre você e o que gosta de ler."
+          >{Phoenix.HTML.Form.normalize_value("textarea", @form[:bio].value)}</textarea>
+          <span class="bio-counter" data-contador={@form[:bio].id}>0/160</span>
+        </.campo>
+      </div>
+
+      <%!-- ---------- Ações ---------- --%>
+      <div class="settings-actions">
+        <span :if={Phoenix.Flash.get(@flash, :salvo)} class="saved-msg" role="status">
+          ✓ Alterações salvas
+        </span>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          data-href={~p"/configuracoes"}
+          data-requer-alteracao
+          disabled={!@alterado}
+        >
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" data-requer-alteracao disabled={!@alterado}>
+          Salvar alterações
+        </button>
+      </div>
+    </.form>
+  </div>
+</Layouts.app>

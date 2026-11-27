@@ -1,0 +1,49 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} busca={@q}>
+  <div class="pesquisa">
+    <%!-- ---------- Gêneros ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header">
+        <h2>Explore por gênero</h2>
+        <.link :if={@genero} href={pesquisa_url(@q, nil)} class="shelf-action">Limpar filtro</.link>
+      </div>
+      <div class="genre-list">
+        <.link
+          :for={g <- @generos}
+          href={link_genero(@q, @genero, g)}
+          class={["genre-chip", @genero == g && "selected"]}
+          aria-pressed={to_string(@genero == g)}
+        >
+          {g}
+        </.link>
+      </div>
+    </section>
+
+    <%= if @buscando do %>
+      <%!-- ---------- Resultados ---------- --%>
+      <section class="shelf">
+        <div class="shelf-header">
+          <h2>Resultados</h2>
+          <span class="results-count" role="status">{quantidade(length(@resultados))}</span>
+        </div>
+        <div :if={@resultados != []} class="results-grid">
+          <.book_card :for={l <- @resultados} livro={l} href={modal_href(@caminho, l)} />
+        </div>
+        <p :if={@resultados == []} class="pesquisa-vazio">{vazio(@q, @genero)}</p>
+      </section>
+    <% else %>
+      <%!-- ---------- Buscas recentes: ficam no navegador (localStorage); o app.js preenche ---------- --%>
+      <section id="buscas-recentes" class="shelf" hidden>
+        <div class="shelf-header">
+          <h2>Buscas recentes</h2>
+          <button type="button" class="shelf-action" data-limpar-recentes>Limpar</button>
+        </div>
+        <div class="genre-list" data-lista-recentes></div>
+      </section>
+
+      <%!-- ---------- Sugestões ---------- --%>
+      <.shelf titulo="Sugestões para você" livros={@sugestoes} href={&modal_href(@caminho, &1)} />
+    <% end %>
+
+    <.book_modal :if={@modal} {@modal} />
+  </div>
+</Layouts.app>

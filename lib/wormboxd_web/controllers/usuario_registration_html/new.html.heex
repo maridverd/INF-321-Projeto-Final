@@ -1,0 +1,42 @@
+<%!-- Cadastro.jsx --%>
+<main class="login cadastro">
+  <section class="login__panel login__panel--wide">
+    <img class="login__logo" src={~p"/images/wormbox.svg"} alt="Wormboxd" />
+
+    <h1 class="login__title">Crie sua conta!</h1>
+    <p class="login__subtitle">Preencha seus dados para começar a organizar sua estante</p>
+
+    <.form :let={f} for={@changeset} action={~p"/usuarios/register"} novalidate>
+      <div class="cadastro__grid">
+        <.campo field={f[:nome]} label="Nome" autocomplete="name" />
+        <.campo field={f[:username]} label="Nome de usuário" autocomplete="username" />
+        <.campo field={f[:email]} label="E-mail" type="email" autocomplete="email" />
+        <.campo
+          field={f[:telefone]}
+          label="Telefone"
+          type="tel"
+          autocomplete="tel"
+          placeholder="(00) 00000-0000"
+          data-telefone
+        />
+        <.campo field={f[:password]} label="Senha" type="password" autocomplete="new-password" />
+        <.campo
+          field={f[:password_confirmation]}
+          label="Confirmar senha"
+          type="password"
+          autocomplete="new-password"
+        />
+      </div>
+
+      <div class="login__actions">
+        <button class="btn" type="submit">Cadastrar</button>
+        <.link class="link" href={~p"/usuarios/log-in"}>Já tenho conta</.link>
+      </div>
+    </.form>
+  </section>
+
+  <aside class="login__art">
+    <img src={~p"/images/worm.png"} alt="Minhoca de óculos lendo sobre uma pilha de livros" />
+  </aside>
+</main>
+<Layouts.flash_group flash={@flash} />
