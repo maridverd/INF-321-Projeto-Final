@@ -33,28 +33,43 @@
     <section class="shelf">
       <div class="shelf-header"><h2>Lendo agora</h2></div>
       <div :if={@lendo != []} class="reading-list">
-        <.link :for={item <- @lendo} href={modal_href(@caminho, item.livro)} class="reading-card">
-          <div class="reading-cover">
-            <img :if={item.livro.capa} src={item.livro.capa} alt="" />
-          </div>
-          <div class="reading-info">
-            <p class="reading-title">{item.livro.titulo}</p>
-            <p class="book-author">{item.livro.autor.nome}</p>
-            <div :if={item.progresso} class="reading-progress">
-              <div
-                class="reading-bar"
-                role="progressbar"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                aria-valuenow={item.progresso}
-                aria-label={"Progresso de leitura de #{item.livro.titulo}"}
-              >
-                <div class="reading-bar-fill" style={"width: #{item.progresso}%"} />
-              </div>
-              <span class="reading-percent">{item.progresso}% lido</span>
+        <div :for={item <- @lendo} class="reading-item">
+          <.link href={modal_href(@caminho, item.livro)} class="reading-card">
+            <div class="reading-cover">
+              <img :if={item.livro.capa} src={item.livro.capa} alt="" />
             </div>
-          </div>
-        </.link>
+            <div class="reading-info">
+              <p class="reading-title">{item.livro.titulo}</p>
+              <p class="book-author">{item.livro.autor.nome}</p>
+              <div :if={item.progresso} class="reading-progress">
+                <div
+                  class="reading-bar"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={item.progresso}
+                  aria-label={"Progresso de leitura de #{item.livro.titulo}"}
+                >
+                  <div class="reading-bar-fill" style={"width: #{item.progresso}%"} />
+                </div>
+                <span class="reading-percent">{item.progresso}% lido</span>
+              </div>
+            </div>
+          </.link>
+          <.form for={%{}} action={~p"/livros/#{item.livro.id}/progresso"} method="put" class="progresso-form">
+            <input type="hidden" name="voltar" value={@caminho} />
+            <label for={"progresso-#{item.livro.id}"}>Progresso (%)</label>
+            <input
+              type="number"
+              id={"progresso-#{item.livro.id}"}
+              name="progresso"
+              min="0"
+              max="100"
+              value={item.progresso}
+            />
+            <button type="submit" class="btn btn-soft">Salvar</button>
+          </.form>
+        </div>
       </div>
       <p :if={@lendo == []} class="profile-empty">Você não está lendo nenhum livro no momento.</p>
     </section>

@@ -25,6 +25,9 @@ defmodule WormboxdWeb.Router do
     get "/", HomeController, :index
     get "/livros/:id", LivroController, :show
     post "/livros/:id/avaliacao", AvaliacaoController, :salvar
+    post "/livros/:id/estante", EstanteController, :salvar
+    delete "/livros/:id/estante", EstanteController, :remover
+    put "/livros/:id/progresso", EstanteController, :progresso
     get "/autores/:slug", AutorController, :show
     get "/perfil", PerfilController, :show
     get "/pesquisa", PesquisaController, :index

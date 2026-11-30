@@ -2,7 +2,7 @@ defmodule WormboxdWeb.LivroController do
   @moduledoc "Página do livro (Livro.jsx)."
   use WormboxdWeb, :controller
 
-  alias Wormboxd.{Avaliacoes, Catalogo}
+  alias Wormboxd.{Avaliacoes, Catalogo, Estantes}
   alias WormboxdWeb.ModalLivro
 
   def show(conn, %{"id" => id} = params) do
@@ -18,6 +18,7 @@ defmodule WormboxdWeb.LivroController do
       livro: livro,
       resumo: Catalogo.resumo_notas(livro.id),
       minha_avaliacao: List.first(minhas),
+      item_estante: Estantes.get_item(usuario.id, livro.id),
       resenhas: comunidade,
       mais_do_autor: Catalogo.livros_do_autor(livro.autor_id, livro.id),
       # "★ Avaliar" abre o modal direto no modo avaliar, sem o link "Ver página do livro"

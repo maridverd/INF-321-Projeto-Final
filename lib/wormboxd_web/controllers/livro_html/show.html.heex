@@ -39,6 +39,8 @@
           </div>
         </dl>
 
+        <.botoes_estante livro_id={@livro.id} item={@item_estante} voltar={~p"/livros/#{@livro.id}"} />
+
         <div class="livro-acoes">
           <.link href={@avaliar_href} class="btn btn-primary">
             {if @minha_avaliacao, do: "Editar minha avaliação", else: "★ Avaliar"}

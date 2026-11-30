@@ -12,7 +12,7 @@ defmodule WormboxdWeb.ModalLivro do
   """
   import Phoenix.Component, only: [to_form: 2]
 
-  alias Wormboxd.{Avaliacoes, Catalogo}
+  alias Wormboxd.{Avaliacoes, Catalogo, Estantes}
   alias Wormboxd.Avaliacoes.Avaliacao
 
   @doc "A URL da tela atual sem o modal (os cards somam ?livro=ID nela)."
@@ -34,6 +34,7 @@ defmodule WormboxdWeb.ModalLivro do
         %{
           livro: livro,
           avaliacao: avaliacao,
+          item: Estantes.get_item(usuario.id, livro.id),
           modo: if(params["avaliar"], do: :avaliar, else: :detalhes),
           form: to_form(Avaliacoes.change_avaliacao(avaliacao || %Avaliacao{}), as: :avaliacao),
           fechar: montar(conn.request_path, base),
@@ -46,6 +47,16 @@ defmodule WormboxdWeb.ModalLivro do
         nil
     end
   end
+
+  @doc """
+  Só aceita caminhos do próprio site (\"/perfil?livro=3\"), nunca
+  \"//outro-site.com\". Usado pelos controllers que redirecionam para `voltar`.
+  """
+  def destino_seguro("/" <> _ = caminho, _padrao) do
+    if String.starts_with?(caminho, "//"), do: "/", else: caminho
+  end
+
+  def destino_seguro(_, padrao), do: padrao
 
   defp sem_modal(query), do: Map.drop(query, ["livro", "avaliar"])
 

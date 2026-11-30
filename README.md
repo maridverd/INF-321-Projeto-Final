@@ -49,6 +49,7 @@ E-mails (link de acesso, troca de e-mail) não são enviados de verdade em desen
 | Perfil | `/perfil` | `PerfilController` |
 | Pesquisa | `/pesquisa?q=...&genero=...` | `PesquisaController` |
 | Configurações | `/configuracoes` | `ConfiguracoesController` |
+| Estante (sem tela própria: botões do modal, da página do livro e do Perfil) | `POST/DELETE /livros/:id/estante`, `PUT /livros/:id/progresso` | `EstanteController` |
 | Conta e senha (trocar e-mail/senha) | `/usuarios/settings` | `UsuarioSettingsController` (phx.gen.auth) |
 
 Tudo exceto Login e Cadastro exige login; sem login, a pessoa é mandada para `/usuarios/log-in`.
@@ -204,12 +205,11 @@ Apagar um usuário apaga junto a estante e as avaliações dele (`ON DELETE CASC
 - [x] Login com senha, link de acesso por e-mail ("Esqueci minha senha"), trocar e-mail e senha
 - [x] Avaliar livro (estrelas de meia em meia + resenha) salvando no banco, pelo modal
 - [x] Editar perfil com upload de foto
+- [x] Estante: botões Lendo / Lido / Quero ler / Remover (modal e página do livro) e progresso de leitura no Perfil (`EstanteController`)
 - [x] Banco com as 9 tabelas, restrições e seeds com os dados do React
 
 ## O que falta (para dividir no grupo)
 
-- [ ] **Botões de estante** ("Lendo", "Lido", "Quero ler") no modal ou na página do livro. A função existe: `Estantes.definir_status(usuario_id, livro_id, %{status: :lendo})` — falta rota, ação e botões. Sem isso, "Lendo Agora" e "Quero ler" só mudam pelos seeds.
-- [ ] **Atualizar o progresso** de leitura (0–100%) do "Lendo agora" no Perfil.
 - [ ] **"Ver todos"** das prateleiras da Home (hoje o link não leva a lugar nenhum, como no React).
 - [ ] **Capas e fotos de autor**: os campos existem (`livros.capa`, `autores.foto`), falta cadastrar as imagens.
 - [ ] **Busca enquanto digita** na Pesquisa (no React atualizava a cada letra; aqui é ao apertar Enter).

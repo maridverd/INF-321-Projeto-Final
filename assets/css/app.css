@@ -2199,3 +2199,30 @@ a.genre-chip { color: inherit; }
 
 .settings-card-gap { margin-top: 24px; }
 .settings-form { margin-top: 24px; max-width: 420px; }
+
+/* ---------- Botões Lendo / Lido / Quero ler e progresso ---------- */
+.estante-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.reading-item { display: flex; flex-direction: column; gap: 8px; }
+
+.progresso-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 13px "Roboto", sans-serif;
+  color: var(--muted);
+}
+
+.progresso-form input[type="number"] {
+  width: 80px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #fffdf8;
+}

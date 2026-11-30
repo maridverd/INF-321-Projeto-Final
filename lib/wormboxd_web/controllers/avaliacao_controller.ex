@@ -6,11 +6,12 @@ defmodule WormboxdWeb.AvaliacaoController do
   use WormboxdWeb, :controller
 
   alias Wormboxd.{Avaliacoes, Catalogo}
+  alias WormboxdWeb.ModalLivro
 
   def salvar(conn, %{"id" => id} = params) do
     livro = Catalogo.get_livro!(id)
     usuario = conn.assigns.current_scope.usuario
-    voltar = destino_seguro(params["voltar"], ~p"/livros/#{livro.id}")
+    voltar = ModalLivro.destino_seguro(params["voltar"], ~p"/livros/#{livro.id}")
 
     case Avaliacoes.salvar_avaliacao(usuario.id, livro.id, Map.get(params, "avaliacao", %{})) do
       {:ok, _avaliacao} ->
@@ -24,11 +25,4 @@ defmodule WormboxdWeb.AvaliacaoController do
         |> redirect(to: voltar <> if(String.contains?(voltar, "?"), do: "&", else: "?") <> "avaliar=1")
     end
   end
-
-  # Só aceita caminhos do próprio site ("/perfil?livro=3"), nunca "//outro-site.com"
-  defp destino_seguro("/" <> resto = caminho, _padrao) when not is_nil(resto) do
-    if String.starts_with?(caminho, "//"), do: "/", else: caminho
-  end
-
-  defp destino_seguro(_, padrao), do: padrao
 end

@@ -200,6 +200,41 @@ defmodule WormboxdWeb.Componentes do
   end
 
   @doc """
+  Botões "Lendo", "Lido" e "Quero ler" (um formulário POST cada) e, se o livro
+  já está na estante, "Remover". `voltar` é a tela para onde ir depois.
+  """
+  attr :livro_id, :integer, required: true
+  attr :item, :map, default: nil
+  attr :voltar, :string, required: true
+
+  def botoes_estante(assigns) do
+    assigns = assign(assigns, :opcoes, [{"lendo", "Lendo"}, {"lido", "Lido"}, {"quero_ler", "Quero ler"}])
+
+    ~H"""
+    <div class="estante-acoes">
+      <div :for={{status, rotulo} <- @opcoes}>
+        <.form for={%{}} action={"/livros/#{@livro_id}/estante"}>
+          <input type="hidden" name="status" value={status} />
+          <input type="hidden" name="voltar" value={@voltar} />
+          <button
+            type="submit"
+            class={["btn", if(@item && to_string(@item.status) == status, do: "btn-primary", else: "btn-soft")]}
+            aria-pressed={to_string(@item != nil and to_string(@item.status) == status)}
+          >
+            {rotulo}
+          </button>
+        </.form>
+      </div>
+
+      <.form :if={@item} for={%{}} action={"/livros/#{@livro_id}/estante"} method="delete">
+        <input type="hidden" name="voltar" value={@voltar} />
+        <button type="submit" class="link-btn">Remover da estante</button>
+      </.form>
+    </div>
+    """
+  end
+
+  @doc """
   Modal do livro (BookModal.jsx), em dois modos:
     * `:detalhes` — capa, título, autor, sinopse e botão Avaliar
     * `:avaliar`  — estrelas + resenha, com Confirmar/Cancelar
@@ -209,6 +244,7 @@ defmodule WormboxdWeb.Componentes do
   """
   attr :livro, :map, required: true
   attr :avaliacao, :map, default: nil
+  attr :item, :map, default: nil, doc: "o livro na estante de quem está logado (ou nil)"
   attr :modo, :atom, default: :detalhes
   attr :form, Phoenix.HTML.Form, required: true
   attr :fechar, :string, required: true, doc: "URL da tela sem o modal"
@@ -249,6 +285,8 @@ defmodule WormboxdWeb.Componentes do
               </div>
               <p :if={@avaliacao.resenha} class="my-review-text">“{@avaliacao.resenha}”</p>
             </div>
+
+            <.botoes_estante livro_id={@livro.id} item={@item} voltar={@detalhes_href} />
 
             <div class="modal-actions">
               <%= if @avaliacao do %>
