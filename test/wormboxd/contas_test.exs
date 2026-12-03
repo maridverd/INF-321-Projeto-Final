@@ -139,7 +139,11 @@ defmodule Wormboxd.ContasTest do
 
       token =
         extract_usuario_token(fn url ->
-          Contas.deliver_usuario_update_email_instructions(%{usuario | email: email}, usuario.email, url)
+          Contas.deliver_usuario_update_email_instructions(
+            %{usuario | email: email},
+            usuario.email,
+            url
+          )
         end)
 
       %{usuario: usuario, token: token, email: email}

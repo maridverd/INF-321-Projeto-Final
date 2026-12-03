@@ -11,8 +11,15 @@ defmodule WormboxdWeb.Layouts do
 
   attr :flash, :map, required: true
   attr :current_scope, :map, default: nil
-  attr :pagina, :atom, default: nil, doc: ":inicio, :perfil ou :configuracoes — marca o item ativo da sidebar"
-  attr :busca, :string, default: "", doc: "texto que aparece na barra de pesquisa (na tela Pesquisa)"
+
+  attr :pagina, :atom,
+    default: nil,
+    doc: ":inicio, :perfil ou :configuracoes — marca o item ativo da sidebar"
+
+  attr :busca, :string,
+    default: "",
+    doc: "texto que aparece na barra de pesquisa (na tela Pesquisa)"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -36,10 +43,20 @@ defmodule WormboxdWeb.Layouts do
   defp sidebar(assigns) do
     ~H"""
     <nav class="sidebar">
-      <.link href={~p"/"} class={["sidebar-btn", @pagina == :inicio && "active"]} aria-label="Início" title="Início">
+      <.link
+        href={~p"/"}
+        class={["sidebar-btn", @pagina == :inicio && "active"]}
+        aria-label="Início"
+        title="Início"
+      >
         <.icone_inicio />
       </.link>
-      <.link href={~p"/perfil"} class={["sidebar-btn", @pagina == :perfil && "active"]} aria-label="Perfil" title="Perfil">
+      <.link
+        href={~p"/perfil"}
+        class={["sidebar-btn", @pagina == :perfil && "active"]}
+        aria-label="Perfil"
+        title="Perfil"
+      >
         <.icone_perfil />
       </.link>
       <%!-- Amigos ainda não tem tela, então fica sem rota por enquanto --%>
@@ -102,7 +119,9 @@ defmodule WormboxdWeb.Layouts do
     ~H"""
     <div id={@id} class="flash-group" aria-live="polite">
       <p :if={msg = Phoenix.Flash.get(@flash, :info)} class="flash flash-info" role="status">{msg}</p>
-      <p :if={msg = Phoenix.Flash.get(@flash, :error)} class="flash flash-error" role="alert">{msg}</p>
+      <p :if={msg = Phoenix.Flash.get(@flash, :error)} class="flash flash-error" role="alert">
+        {msg}
+      </p>
     </div>
     """
   end

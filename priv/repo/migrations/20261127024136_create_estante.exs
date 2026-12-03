@@ -18,6 +18,7 @@ defmodule Wormboxd.Repo.Migrations.CreateEstante do
     create index(:estante, [:livro_id])
 
     create constraint(:estante, :status_valido, check: "status IN ('lendo', 'lido', 'quero_ler')")
+
     create constraint(:estante, :progresso_valido,
              check: "progresso IS NULL OR (progresso >= 0 AND progresso <= 100)"
            )

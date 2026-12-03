@@ -36,7 +36,9 @@ defmodule Wormboxd.AvaliacoesTest do
       avaliacao = avaliacao_fixture()
       update_attrs = %{nota: 456.7, resenha: "some updated resenha"}
 
-      assert {:ok, %Avaliacao{} = avaliacao} = Avaliacoes.update_avaliacao(avaliacao, update_attrs)
+      assert {:ok, %Avaliacao{} = avaliacao} =
+               Avaliacoes.update_avaliacao(avaliacao, update_attrs)
+
       assert avaliacao.nota == 456.7
       assert avaliacao.resenha == "some updated resenha"
     end

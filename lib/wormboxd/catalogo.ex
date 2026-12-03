@@ -209,7 +209,11 @@ defmodule Wormboxd.Catalogo do
 
   @doc "Livros do catálogo de um autor (\"Livros de...\" e \"Mais de...\"), sem o livro `exceto_id`."
   def livros_do_autor(autor_id, exceto_id \\ nil) do
-    from(l in Livro, where: l.autor_id == ^autor_id, order_by: [asc: l.ano, asc: l.titulo], preload: :autor)
+    from(l in Livro,
+      where: l.autor_id == ^autor_id,
+      order_by: [asc: l.ano, asc: l.titulo],
+      preload: :autor
+    )
     |> then(fn q -> if exceto_id, do: where(q, [l], l.id != ^exceto_id), else: q end)
     |> Repo.all()
   end
@@ -237,12 +241,17 @@ defmodule Wormboxd.Catalogo do
       if genero in [nil, ""] do
         q
       else
-        where(q, [l], l.id in subquery(
-          from lg in "livro_generos",
-            join: g in Genero, on: g.id == lg.genero_id,
-            where: g.nome == ^genero,
-            select: lg.livro_id
-        ))
+        where(
+          q,
+          [l],
+          l.id in subquery(
+            from lg in "livro_generos",
+              join: g in Genero,
+              on: g.id == lg.genero_id,
+              where: g.nome == ^genero,
+              select: lg.livro_id
+          )
+        )
       end
     end)
     |> Repo.all()
@@ -251,6 +260,7 @@ defmodule Wormboxd.Catalogo do
   @doc """
   Prateleira "Recomendados": os livros com a maior média de notas que o
   usuário ainda não tem na estante. Livros sem avaliação vão para o fim.
+  Com `limite: nil` traz todos (página "Ver todos").
   """
   def recomendados(usuario_id, limite \\ 10) do
     na_estante = from e in ItemEstante, where: e.usuario_id == ^usuario_id, select: e.livro_id
@@ -260,11 +270,15 @@ defmodule Wormboxd.Catalogo do
       where: l.id not in subquery(na_estante),
       group_by: l.id,
       order_by: [desc_nulls_last: avg(a.nota), asc: l.titulo],
-      limit: ^limite,
       preload: :autor
     )
+    |> limitar(limite)
     |> Repo.all()
   end
+
+  # nil = sem limite
+  defp limitar(query, nil), do: query
+  defp limitar(query, limite), do: limit(query, ^limite)
 
   @doc """
   Resumo das notas de um livro (página do livro): média, total e a

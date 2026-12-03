@@ -25,7 +25,9 @@ defmodule Wormboxd.Catalogo.Autor do
     |> cast(attrs, [:slug, :nome, :foto, :ocupacao, :nascimento, :local, :falecimento, :bio])
     |> validate_required([:nome], message: "Informe o nome do autor.")
     |> gerar_slug()
-    |> validate_format(:slug, ~r/^[a-z0-9]+(-[a-z0-9]+)*$/, message: "Use letras minúsculas, números e hífens.")
+    |> validate_format(:slug, ~r/^[a-z0-9]+(-[a-z0-9]+)*$/,
+      message: "Use letras minúsculas, números e hífens."
+    )
     |> unique_constraint(:nome, message: "Esse autor já está cadastrado.")
     |> unique_constraint(:slug, message: "Já existe um autor com esse endereço.")
   end

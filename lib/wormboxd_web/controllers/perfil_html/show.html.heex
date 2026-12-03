@@ -31,7 +31,9 @@
 
     <%!-- ---------- Leitura atual ---------- --%>
     <section class="shelf">
-      <div class="shelf-header"><h2>Lendo agora</h2></div>
+      <div class="shelf-header">
+        <h2>Lendo agora</h2>
+      </div>
       <div :if={@lendo != []} class="reading-list">
         <div :for={item <- @lendo} class="reading-item">
           <.link href={modal_href(@caminho, item.livro)} class="reading-card">
@@ -56,7 +58,12 @@
               </div>
             </div>
           </.link>
-          <.form for={%{}} action={~p"/livros/#{item.livro.id}/progresso"} method="put" class="progresso-form">
+          <.form
+            for={%{}}
+            action={~p"/livros/#{item.livro.id}/progresso"}
+            method="put"
+            class="progresso-form"
+          >
             <input type="hidden" name="voltar" value={@caminho} />
             <label for={"progresso-#{item.livro.id}"}>Progresso (%)</label>
             <input
@@ -84,7 +91,9 @@
 
     <%!-- ---------- Avaliações ---------- --%>
     <section class="shelf">
-      <div class="shelf-header"><h2>Minhas avaliações</h2></div>
+      <div class="shelf-header">
+        <h2>Minhas avaliações</h2>
+      </div>
       <ul :if={@avaliacoes != []} class="avaliacao-lista">
         <li :for={a <- @avaliacoes}>
           <.link href={modal_href(@caminho, a.livro)} class="avaliacao-card">

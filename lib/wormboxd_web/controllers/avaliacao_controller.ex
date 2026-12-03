@@ -18,11 +18,14 @@ defmodule WormboxdWeb.AvaliacaoController do
         redirect(conn, to: voltar)
 
       {:error, changeset} ->
-        {mensagem, _} = changeset.errors |> Keyword.values() |> List.first({"Não foi possível salvar.", []})
+        {mensagem, _} =
+          changeset.errors |> Keyword.values() |> List.first({"Não foi possível salvar.", []})
 
         conn
         |> put_flash(:error, mensagem)
-        |> redirect(to: voltar <> if(String.contains?(voltar, "?"), do: "&", else: "?") <> "avaliar=1")
+        |> redirect(
+          to: voltar <> if(String.contains?(voltar, "?"), do: "&", else: "?") <> "avaliar=1"
+        )
     end
   end
 end

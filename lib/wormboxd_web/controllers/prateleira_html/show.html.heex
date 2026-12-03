@@ -1,0 +1,20 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} pagina={:inicio}>
+  <div class="prateleira-page">
+    <%!-- Link fixo para a Home (e não history.back): depois de abrir e fechar
+         o modal, "voltar no histórico" reabriria o modal em vez de sair da página --%>
+    <.link href={~p"/"} class="back-btn"><.icone_voltar /> Voltar</.link>
+
+    <section class="shelf">
+      <div class="shelf-header">
+        <h1>{@titulo}</h1>
+        <span class="results-count" role="status">{quantidade(length(@livros))}</span>
+      </div>
+      <div :if={@livros != []} class="results-grid">
+        <.book_card :for={livro <- @livros} livro={livro} href={modal_href(@caminho, livro)} />
+      </div>
+      <p :if={@livros == []} class="pesquisa-vazio">{@vazio}</p>
+    </section>
+
+    <.book_modal :if={@modal} {@modal} />
+  </div>
+</Layouts.app>

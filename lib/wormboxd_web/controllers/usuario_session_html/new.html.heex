@@ -35,9 +35,29 @@
       <label class="entrada-campo">
         <span class="entrada-campo__label">Senha</span>
         <span class="entrada-campo__box">
-          <input type="password" name={@form[:password].name} autocomplete="current-password" required />
-          <button type="button" class="entrada-campo__eye" data-mostrar-senha aria-label="Mostrar senha">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <input
+            type="password"
+            name={@form[:password].name}
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="entrada-campo__eye"
+            data-mostrar-senha
+            aria-label="Mostrar senha"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
@@ -54,11 +74,23 @@
     <%!-- O phx.gen.auth não tem "redefinir senha": ele manda um link de acesso por e-mail --%>
     <details class="esqueci">
       <summary class="link link--forgot">Esqueci minha senha</summary>
-      <.form for={@form} as={:usuario} id="login_form_magic" action={~p"/usuarios/log-in"} class="esqueci__form">
+      <.form
+        for={@form}
+        as={:usuario}
+        id="login_form_magic"
+        action={~p"/usuarios/log-in"}
+        class="esqueci__form"
+      >
         <label class="entrada-campo">
           <span class="entrada-campo__label">E-mail da sua conta</span>
           <span class="entrada-campo__box">
-            <input type="email" name={@form[:email].name} value={@form[:email].value} autocomplete="email" required />
+            <input
+              type="email"
+              name={@form[:email].name}
+              value={@form[:email].value}
+              autocomplete="email"
+              required
+            />
           </span>
         </label>
         <button class="btn" type="submit">Enviar link de acesso</button>

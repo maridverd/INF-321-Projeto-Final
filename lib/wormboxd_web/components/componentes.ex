@@ -8,7 +8,15 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_inicio(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linejoin="round"
+    >
       <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
     </svg>
     """
@@ -16,7 +24,15 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_perfil(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    >
       <circle cx="12" cy="8" r="4" />
       <path d="M4 21c.9-4 4-6.5 8-6.5s7.1 2.5 8 6.5" />
     </svg>
@@ -25,7 +41,15 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_amigos(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    >
       <circle cx="10" cy="8" r="4" />
       <path d="M2.5 20c.8-3.5 3.8-6 7.5-6s6.7 2.5 7.5 6" />
       <path d="M15.5 4.3a4 4 0 0 1 0 7.4M18.5 14.5c1.6.9 2.7 3 3 5.5" />
@@ -35,7 +59,16 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_configuracoes(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
@@ -44,7 +77,15 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_busca(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    >
       <circle cx="10.5" cy="10.5" r="7" />
       <path d="m16 16 5 5" />
     </svg>
@@ -53,7 +94,15 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_sino(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="28"
+      height="28"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linejoin="round"
+    >
       <path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15z" />
       <path d="M10 21h4" stroke-linecap="round" />
     </svg>
@@ -62,7 +111,15 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_fechar(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
       <path d="M6 6l12 12M18 6 6 18" />
     </svg>
     """
@@ -70,7 +127,16 @@ defmodule WormboxdWeb.Componentes do
 
   def icone_voltar(assigns) do
     ~H"""
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <path d="M15 5l-7 7 7 7" />
     </svg>
     """
@@ -208,7 +274,8 @@ defmodule WormboxdWeb.Componentes do
   attr :voltar, :string, required: true
 
   def botoes_estante(assigns) do
-    assigns = assign(assigns, :opcoes, [{"lendo", "Lendo"}, {"lido", "Lido"}, {"quero_ler", "Quero ler"}])
+    assigns =
+      assign(assigns, :opcoes, [{"lendo", "Lendo"}, {"lido", "Lido"}, {"quero_ler", "Quero ler"}])
 
     ~H"""
     <div class="estante-acoes">
@@ -218,7 +285,10 @@ defmodule WormboxdWeb.Componentes do
           <input type="hidden" name="voltar" value={@voltar} />
           <button
             type="submit"
-            class={["btn", if(@item && to_string(@item.status) == status, do: "btn-primary", else: "btn-soft")]}
+            class={[
+              "btn",
+              if(@item && to_string(@item.status) == status, do: "btn-primary", else: "btn-soft")
+            ]}
             aria-pressed={to_string(@item != nil and to_string(@item.status) == status)}
           >
             {rotulo}
@@ -313,7 +383,12 @@ defmodule WormboxdWeb.Componentes do
               <div class="review-field">
                 <span class="modal-label">Sua nota</span>
                 <div class="review-stars">
-                  <input type="hidden" id="nota" name={@form[:nota].name} value={if @nota > 0, do: @nota} />
+                  <input
+                    type="hidden"
+                    id="nota"
+                    name={@form[:nota].name}
+                    value={if @nota > 0, do: @nota}
+                  />
                   <.estrelas value={@nota} size={36} input="nota" score="nota-texto" />
                   <span class="review-score" id="nota-texto">
                     {if @nota > 0, do: formatar_nota(@nota), else: "—"}
@@ -351,7 +426,10 @@ defmodule WormboxdWeb.Componentes do
 
   def erro_campo(assigns) do
     ~H"""
-    <span :for={msg <- Enum.map(@field.errors, &WormboxdWeb.CoreComponents.translate_error/1)} class="field-error">
+    <span
+      :for={msg <- Enum.map(@field.errors, &WormboxdWeb.CoreComponents.translate_error/1)}
+      class="field-error"
+    >
       {msg}
     </span>
     """
@@ -378,12 +456,23 @@ defmodule WormboxdWeb.Componentes do
 
   @doc "Número com separador de milhar brasileiro: 1234 -> \"1.234\"."
   def milhar(n) when is_integer(n) do
-    n |> Integer.to_string() |> String.reverse() |> String.replace(~r/(\d{3})(?=\d)/, "\\1.") |> String.reverse()
+    n
+    |> Integer.to_string()
+    |> String.reverse()
+    |> String.replace(~r/(\d{3})(?=\d)/, "\\1.")
+    |> String.reverse()
   end
 
   @doc "Média com uma casa e vírgula: 4.25 -> \"4,3\"; nil -> \"–\"."
   def media_br(nil), do: "–"
-  def media_br(m), do: m |> Kernel.*(1.0) |> Float.round(1) |> :erlang.float_to_binary(decimals: 1) |> String.replace(".", ",")
+
+  def media_br(m),
+    do:
+      m
+      |> Kernel.*(1.0)
+      |> Float.round(1)
+      |> :erlang.float_to_binary(decimals: 1)
+      |> String.replace(".", ",")
 
   @doc """
   Prateleira (Shelf do Home.jsx / Perfil.jsx). Cada card usa `href.(livro)`:
@@ -392,7 +481,7 @@ defmodule WormboxdWeb.Componentes do
   attr :titulo, :string, required: true
   attr :livros, :list, required: true
   attr :href, :any, required: true, doc: "função livro -> URL"
-  attr :ver_todos, :boolean, default: false
+  attr :ver_todos, :string, default: nil, doc: "URL da página \"Ver todos\" (nil = sem o link)"
   attr :vazio, :string, default: nil
 
   def shelf(assigns) do
@@ -400,7 +489,14 @@ defmodule WormboxdWeb.Componentes do
     <section class="shelf">
       <div class="shelf-header">
         <h2>{@titulo}</h2>
-        <a :if={@ver_todos} href="#" class="see-more">Ver todos <span class="see-more-arrow">→</span></a>
+        <.link
+          :if={@ver_todos && @livros != []}
+          href={@ver_todos}
+          class="see-more"
+          aria-label={"Ver todos: #{@titulo}"}
+        >
+          Ver todos <span class="see-more-arrow" aria-hidden="true">→</span>
+        </.link>
       </div>
       <div :if={@livros != []} class="shelf-row">
         <.book_card :for={livro <- @livros} livro={livro} href={@href.(livro)} />

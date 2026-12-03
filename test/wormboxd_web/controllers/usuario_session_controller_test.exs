@@ -42,7 +42,10 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
   end
 
   describe "GET /usuarios/log-in/:token" do
-    test "renders confirmation page for unconfirmed usuario", %{conn: conn, unconfirmed_usuario: usuario} do
+    test "renders confirmation page for unconfirmed usuario", %{
+      conn: conn,
+      unconfirmed_usuario: usuario
+    } do
       token =
         extract_usuario_token(fn url ->
           Contas.deliver_login_instructions(usuario, url)
