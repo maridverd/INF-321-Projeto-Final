@@ -193,7 +193,7 @@ Apagar um usuário apaga junto a estante e as avaliações dele (`ON DELETE CASC
 | Avaliações e nota média do autor | `Catalogo.resumo_autor/1` |
 | Busca por título/autor e gênero | `Catalogo.buscar_livros/2` |
 | Estatísticas do Perfil, "Livros lidos" | calculadas no `PerfilController` |
-| Buscas recentes | ficam no navegador (`localStorage`), como no React |
+| Buscas recentes | ficam no navegador (`localStorage`), como no React; entram ao apertar Enter |
 
 ### Mudando o banco
 
@@ -230,11 +230,11 @@ Para adicionar um livro ou autor novo com imagem: coloque o arquivo com o nome c
 - [x] Estante: botões Lendo / Lido / Quero ler / Remover (modal e página do livro) e progresso de leitura no Perfil (`EstanteController`)
 - [x] Banco com as 9 tabelas, restrições e seeds com os dados do React
 - [x] **"Ver todos"** das prateleiras da Home: a Home mostra até 10 livros por prateleira e o link abre a prateleira inteira em grade (`PrateleiraController`), com o modal do livro funcionando lá também
+- [x] **Busca enquanto digita** na Pesquisa: o `app.js` pede `/pesquisa?q=...` ao servidor 250 ms depois da última letra e troca só o conteúdo da tela (sem recarregar e sem LiveView); nas outras telas, clicar na barra leva para a Pesquisa, como no React
 - [x] **Capas e fotos de autor** em `priv/static/images/` (ver [Capas e fotos de autor](#capas-e-fotos-de-autor))
 
 ## O que falta (para dividir no grupo)
 
-- [ ] **Busca enquanto digita** na Pesquisa (no React atualizava a cada letra; aqui é ao apertar Enter).
 - [ ] **Amigos e notificações**: o botão da sidebar e o sino ainda não fazem nada (as tabelas ficaram de fora do banco por enquanto).
 - [ ] **Testes**: os gerados pelo phx.gen.auth criam usuário só com e-mail; ajustar `test/support/fixtures/contas_fixtures.ex` para mandar `nome`, `username`, `telefone` e senha.
 

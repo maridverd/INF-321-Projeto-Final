@@ -2246,3 +2246,7 @@ a.genre-chip { color: inherit; }
   .prateleira-page { padding-top: 4px; }
   .prateleira-page .shelf-header h1 { font-size: 19px; }
 }
+/* ---------- Busca enquanto digita: resultados esmaecem enquanto a nova busca chega ---------- */
+/* O atraso evita piscar quando a resposta é rápida */
+.pesquisa { transition: opacity 0.2s ease 0.15s; }
+.pesquisa[aria-busy="true"] { opacity: 0.6; }
