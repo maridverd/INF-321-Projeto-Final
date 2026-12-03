@@ -40,7 +40,9 @@ defmodule WormboxdWeb.ConfiguracoesController do
 
   # O arquivo chega como %Plug.Upload{} (por isso o formulário é multipart).
   # Copiamos para priv/static/uploads e guardamos só o caminho no banco.
-  defp salvar_foto(%{"arquivo_foto" => %Plug.Upload{content_type: "image/" <> _} = upload} = params) do
+  defp salvar_foto(
+         %{"arquivo_foto" => %Plug.Upload{content_type: "image/" <> _} = upload} = params
+       ) do
     nome = "#{System.unique_integer([:positive])}#{Path.extname(upload.filename)}"
     destino = Path.join([:code.priv_dir(:wormboxd), "static", "uploads", nome])
     File.mkdir_p!(Path.dirname(destino))

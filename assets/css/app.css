@@ -2226,3 +2226,23 @@ a.genre-chip { color: inherit; }
   border-radius: 10px;
   background: #fffdf8;
 }
+
+/* ---------- "Ver todos" das prateleiras da Home (/prateleiras/...) ---------- */
+.prateleira-page {
+  max-width: 980px;
+  padding: 16px 20px 40px 0;
+}
+
+.prateleira-page .shelf-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .prateleira-page { padding-right: 16px; }
+}
+
+@media (max-width: 640px) {
+  .prateleira-page { padding-top: 4px; }
+  .prateleira-page .shelf-header h1 { font-size: 19px; }
+}

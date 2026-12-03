@@ -58,11 +58,16 @@ defmodule WormboxdWeb.UsuarioAuthTest do
     end
 
     test "redirects to the configured path", %{conn: conn, usuario: usuario} do
-      conn = conn |> put_session(:usuario_return_to, "/hello") |> UsuarioAuth.log_in_usuario(usuario)
+      conn =
+        conn |> put_session(:usuario_return_to, "/hello") |> UsuarioAuth.log_in_usuario(usuario)
+
       assert redirected_to(conn) == "/hello"
     end
 
-    test "clears the return-to path from the session after logging in", %{conn: conn, usuario: usuario} do
+    test "clears the return-to path from the session after logging in", %{
+      conn: conn,
+      usuario: usuario
+    } do
       conn =
         conn
         |> assign(:current_scope, Scope.for_usuario(usuario))
@@ -74,7 +79,9 @@ defmodule WormboxdWeb.UsuarioAuthTest do
     end
 
     test "writes a cookie if remember_me is configured", %{conn: conn, usuario: usuario} do
-      conn = conn |> fetch_cookies() |> UsuarioAuth.log_in_usuario(usuario, %{"remember_me" => "true"})
+      conn =
+        conn |> fetch_cookies() |> UsuarioAuth.log_in_usuario(usuario, %{"remember_me" => "true"})
+
       assert get_session(conn, :usuario_token) == conn.cookies[@remember_me_cookie]
       assert get_session(conn, :usuario_remember_me) == true
 
@@ -83,8 +90,13 @@ defmodule WormboxdWeb.UsuarioAuthTest do
       assert max_age == @remember_me_cookie_max_age
     end
 
-    test "writes a cookie if remember_me was set in previous session", %{conn: conn, usuario: usuario} do
-      conn = conn |> fetch_cookies() |> UsuarioAuth.log_in_usuario(usuario, %{"remember_me" => "true"})
+    test "writes a cookie if remember_me was set in previous session", %{
+      conn: conn,
+      usuario: usuario
+    } do
+      conn =
+        conn |> fetch_cookies() |> UsuarioAuth.log_in_usuario(usuario, %{"remember_me" => "true"})
+
       assert get_session(conn, :usuario_token) == conn.cookies[@remember_me_cookie]
       assert get_session(conn, :usuario_remember_me) == true
 
@@ -137,7 +149,9 @@ defmodule WormboxdWeb.UsuarioAuthTest do
       usuario_token = Contas.generate_usuario_session_token(usuario)
 
       conn =
-        conn |> put_session(:usuario_token, usuario_token) |> UsuarioAuth.fetch_current_scope_for_usuario([])
+        conn
+        |> put_session(:usuario_token, usuario_token)
+        |> UsuarioAuth.fetch_current_scope_for_usuario([])
 
       assert conn.assigns.current_scope.usuario.id == usuario.id
       assert conn.assigns.current_scope.usuario.authenticated_at == usuario.authenticated_at
@@ -169,7 +183,10 @@ defmodule WormboxdWeb.UsuarioAuthTest do
       refute conn.assigns.current_scope
     end
 
-    test "reissues a new token after a few days and refreshes cookie", %{conn: conn, usuario: usuario} do
+    test "reissues a new token after a few days and refreshes cookie", %{
+      conn: conn,
+      usuario: usuario
+    } do
       logged_in_conn =
         conn |> fetch_cookies() |> UsuarioAuth.log_in_usuario(usuario, %{"remember_me" => "true"})
 
@@ -197,7 +214,10 @@ defmodule WormboxdWeb.UsuarioAuthTest do
   end
 
   describe "require_sudo_mode/2" do
-    test "allows usuarios that have authenticated in the last 10 minutes", %{conn: conn, usuario: usuario} do
+    test "allows usuarios that have authenticated in the last 10 minutes", %{
+      conn: conn,
+      usuario: usuario
+    } do
       conn =
         conn
         |> fetch_flash()

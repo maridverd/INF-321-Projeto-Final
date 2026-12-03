@@ -105,13 +105,22 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
 
       token =
         extract_usuario_token(fn url ->
-          Contas.deliver_usuario_update_email_instructions(%{usuario | email: email}, usuario.email, url)
+          Contas.deliver_usuario_update_email_instructions(
+            %{usuario | email: email},
+            usuario.email,
+            url
+          )
         end)
 
       %{token: token, email: email}
     end
 
-    test "updates the usuario email once", %{conn: conn, usuario: usuario, token: token, email: email} do
+    test "updates the usuario email once", %{
+      conn: conn,
+      usuario: usuario,
+      token: token,
+      email: email
+    } do
       conn = get(conn, ~p"/usuarios/settings/confirm-email/#{token}")
       assert redirected_to(conn) == ~p"/usuarios/settings"
 

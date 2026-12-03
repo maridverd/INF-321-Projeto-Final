@@ -105,20 +105,26 @@ defmodule Wormboxd.Estantes do
   @doc """
   Itens da estante do usuário com um status (:lendo, :lido, :quero_ler),
   com o livro e o autor carregados. Os mais recentes primeiro.
+  `limite` corta a lista (nil = todos).
   """
-  def itens_por_status(usuario_id, status) do
+  def itens_por_status(usuario_id, status, limite \\ nil) do
     from(e in ItemEstante,
       where: e.usuario_id == ^usuario_id and e.status == ^status,
-      order_by: [desc: e.updated_at],
+      order_by: [desc: e.updated_at, desc: e.id],
       preload: [livro: :autor]
     )
+    |> limitar(limite)
     |> Repo.all()
   end
 
   @doc "Só os livros de um status (ex. a prateleira \"Lendo Agora\" da Home)."
-  def livros_por_status(usuario_id, status) do
-    usuario_id |> itens_por_status(status) |> Enum.map(& &1.livro)
+  def livros_por_status(usuario_id, status, limite \\ nil) do
+    usuario_id |> itens_por_status(status, limite) |> Enum.map(& &1.livro)
   end
+
+  # nil = sem limite
+  defp limitar(query, nil), do: query
+  defp limitar(query, limite), do: limit(query, ^limite)
 
   @doc "O item da estante de um usuário para um livro, ou nil."
   def get_item(usuario_id, livro_id),

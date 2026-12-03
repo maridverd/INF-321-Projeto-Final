@@ -39,7 +39,11 @@
           </div>
         </dl>
 
-        <.botoes_estante livro_id={@livro.id} item={@item_estante} voltar={~p"/livros/#{@livro.id}"} />
+        <.botoes_estante
+          livro_id={@livro.id}
+          item={@item_estante}
+          voltar={~p"/livros/#{@livro.id}"}
+        />
 
         <div class="livro-acoes">
           <.link href={@avaliar_href} class="btn btn-primary">
@@ -52,7 +56,9 @@
 
     <%!-- ---------- Sinopse ---------- --%>
     <section class="shelf">
-      <div class="shelf-header"><h2>Sinopse</h2></div>
+      <div class="shelf-header">
+        <h2>Sinopse</h2>
+      </div>
       <p class={["livro-sinopse", !@livro.sinopse && "vazia"]}>
         {@livro.sinopse || "Sinopse ainda não cadastrada."}
       </p>
@@ -60,7 +66,9 @@
 
     <%!-- ---------- Avaliações ---------- --%>
     <section class="shelf">
-      <div class="shelf-header"><h2>Avaliações</h2></div>
+      <div class="shelf-header">
+        <h2>Avaliações</h2>
+      </div>
 
       <div :if={@resumo.total > 0} class="livro-resumo">
         <div class="livro-resumo-media">

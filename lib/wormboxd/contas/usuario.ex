@@ -67,10 +67,14 @@ defmodule Wormboxd.Contas.Usuario do
     |> validate_required([:nome], message: "Informe um nome com pelo menos 2 letras.")
     |> validate_required([:username], message: "Use de 3 a 20 letras, números, _ ou .")
     |> validate_length(:nome, min: 2, message: "Informe um nome com pelo menos 2 letras.")
-    |> validate_format(:username, ~r/^[a-z0-9_.]{3,20}$/, message: "Use de 3 a 20 letras, números, _ ou .")
+    |> validate_format(:username, ~r/^[a-z0-9_.]{3,20}$/,
+      message: "Use de 3 a 20 letras, números, _ ou ."
+    )
     |> validate_format(:telefone, ~r/^\d{10,11}$/, message: "Telefone inválido.")
     |> validate_length(:bio, max: 160, message: "A bio pode ter no máximo 160 caracteres.")
-    |> unsafe_validate_unique(:username, Wormboxd.Repo, message: "Esse nome de usuário já está em uso.")
+    |> unsafe_validate_unique(:username, Wormboxd.Repo,
+      message: "Esse nome de usuário já está em uso."
+    )
     |> unique_constraint(:username, message: "Esse nome de usuário já está em uso.")
     |> validar_foto(attrs)
   end
@@ -85,9 +89,7 @@ defmodule Wormboxd.Contas.Usuario do
     changeset =
       changeset
       |> validate_required([:email])
-      |> validate_format(:email, ~r/^[^@,;\s]+@[^@,;\s]+$/,
-        message: "E-mail inválido."
-      )
+      |> validate_format(:email, ~r/^[^@,;\s]+@[^@,;\s]+$/, message: "E-mail inválido.")
       |> validate_length(:email, max: 160)
 
     if Keyword.get(opts, :validate_unique, true) do
@@ -133,7 +135,11 @@ defmodule Wormboxd.Contas.Usuario do
   defp validate_password(changeset, opts) do
     changeset
     |> validate_required([:password])
-    |> validate_length(:password, min: 12, max: 72, message: "A senha precisa ter pelo menos 12 caracteres.")
+    |> validate_length(:password,
+      min: 12,
+      max: 72,
+      message: "A senha precisa ter pelo menos 12 caracteres."
+    )
     # Examples of additional password validation:
     # |> validate_format(:password, ~r/[a-z]/, message: "at least one lower case character")
     # |> validate_format(:password, ~r/[A-Z]/, message: "at least one upper case character")

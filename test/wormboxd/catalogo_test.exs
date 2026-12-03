@@ -8,7 +8,16 @@ defmodule Wormboxd.CatalogoTest do
 
     import Wormboxd.CatalogoFixtures
 
-    @invalid_attrs %{local: nil, slug: nil, nome: nil, foto: nil, ocupacao: nil, nascimento: nil, falecimento: nil, bio: nil}
+    @invalid_attrs %{
+      local: nil,
+      slug: nil,
+      nome: nil,
+      foto: nil,
+      ocupacao: nil,
+      nascimento: nil,
+      falecimento: nil,
+      bio: nil
+    }
 
     test "list_autores/0 returns all autores" do
       autor = autor_fixture()
@@ -21,7 +30,16 @@ defmodule Wormboxd.CatalogoTest do
     end
 
     test "create_autor/1 with valid data creates a autor" do
-      valid_attrs = %{local: "some local", slug: "some slug", nome: "some nome", foto: "some foto", ocupacao: "some ocupacao", nascimento: ~D[2026-11-26], falecimento: ~D[2026-11-26], bio: "some bio"}
+      valid_attrs = %{
+        local: "some local",
+        slug: "some slug",
+        nome: "some nome",
+        foto: "some foto",
+        ocupacao: "some ocupacao",
+        nascimento: ~D[2026-11-26],
+        falecimento: ~D[2026-11-26],
+        bio: "some bio"
+      }
 
       assert {:ok, %Autor{} = autor} = Catalogo.create_autor(valid_attrs)
       assert autor.local == "some local"
@@ -40,7 +58,17 @@ defmodule Wormboxd.CatalogoTest do
 
     test "update_autor/2 with valid data updates the autor" do
       autor = autor_fixture()
-      update_attrs = %{local: "some updated local", slug: "some updated slug", nome: "some updated nome", foto: "some updated foto", ocupacao: "some updated ocupacao", nascimento: ~D[2026-11-27], falecimento: ~D[2026-11-27], bio: "some updated bio"}
+
+      update_attrs = %{
+        local: "some updated local",
+        slug: "some updated slug",
+        nome: "some updated nome",
+        foto: "some updated foto",
+        ocupacao: "some updated ocupacao",
+        nascimento: ~D[2026-11-27],
+        falecimento: ~D[2026-11-27],
+        bio: "some updated bio"
+      }
 
       assert {:ok, %Autor{} = autor} = Catalogo.update_autor(autor, update_attrs)
       assert autor.local == "some updated local"
@@ -89,7 +117,13 @@ defmodule Wormboxd.CatalogoTest do
     end
 
     test "create_livro/1 with valid data creates a livro" do
-      valid_attrs = %{titulo: "some titulo", sinopse: "some sinopse", capa: "some capa", ano: 42, paginas: 42}
+      valid_attrs = %{
+        titulo: "some titulo",
+        sinopse: "some sinopse",
+        capa: "some capa",
+        ano: 42,
+        paginas: 42
+      }
 
       assert {:ok, %Livro{} = livro} = Catalogo.create_livro(valid_attrs)
       assert livro.titulo == "some titulo"
@@ -105,7 +139,14 @@ defmodule Wormboxd.CatalogoTest do
 
     test "update_livro/2 with valid data updates the livro" do
       livro = livro_fixture()
-      update_attrs = %{titulo: "some updated titulo", sinopse: "some updated sinopse", capa: "some updated capa", ano: 43, paginas: 43}
+
+      update_attrs = %{
+        titulo: "some updated titulo",
+        sinopse: "some updated sinopse",
+        capa: "some updated capa",
+        ano: 43,
+        paginas: 43
+      }
 
       assert {:ok, %Livro{} = livro} = Catalogo.update_livro(livro, update_attrs)
       assert livro.titulo == "some updated titulo"

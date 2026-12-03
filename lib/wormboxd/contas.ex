@@ -124,7 +124,9 @@ defmodule Wormboxd.Contas do
            %UsuarioToken{sent_to: email} <- Repo.one(query),
            {:ok, usuario} <- Repo.update(Usuario.email_changeset(usuario, %{email: email})),
            {_count, _result} <-
-             Repo.delete_all(from(UsuarioToken, where: [usuario_id: ^usuario.id, context: ^context])) do
+             Repo.delete_all(
+               from(UsuarioToken, where: [usuario_id: ^usuario.id, context: ^context])
+             ) do
         {:ok, usuario}
       else
         _ -> {:error, :transaction_aborted}
@@ -255,12 +257,21 @@ defmodule Wormboxd.Contas do
       {:ok, %{to: ..., body: ...}}
 
   """
-  def deliver_usuario_update_email_instructions(%Usuario{} = usuario, current_email, update_email_url_fun)
+  def deliver_usuario_update_email_instructions(
+        %Usuario{} = usuario,
+        current_email,
+        update_email_url_fun
+      )
       when is_function(update_email_url_fun, 1) do
-    {encoded_token, usuario_token} = UsuarioToken.build_email_token(usuario, "change:#{current_email}")
+    {encoded_token, usuario_token} =
+      UsuarioToken.build_email_token(usuario, "change:#{current_email}")
 
     Repo.insert!(usuario_token)
-    UsuarioNotifier.deliver_update_email_instructions(usuario, update_email_url_fun.(encoded_token))
+
+    UsuarioNotifier.deliver_update_email_instructions(
+      usuario,
+      update_email_url_fun.(encoded_token)
+    )
   end
 
   @doc """
@@ -288,7 +299,9 @@ defmodule Wormboxd.Contas do
       with {:ok, usuario} <- Repo.update(changeset) do
         tokens_to_expire = Repo.all_by(UsuarioToken, usuario_id: usuario.id)
 
-        Repo.delete_all(from(t in UsuarioToken, where: t.id in ^Enum.map(tokens_to_expire, & &1.id)))
+        Repo.delete_all(
+          from(t in UsuarioToken, where: t.id in ^Enum.map(tokens_to_expire, & &1.id))
+        )
 
         {:ok, {usuario, tokens_to_expire}}
       end
@@ -303,7 +316,8 @@ defmodule Wormboxd.Contas do
   end
 
   @doc "Changeset do formulário de Configurações."
-  def change_perfil(%Usuario{} = usuario, attrs \\ %{}), do: Usuario.perfil_changeset(usuario, attrs)
+  def change_perfil(%Usuario{} = usuario, attrs \\ %{}),
+    do: Usuario.perfil_changeset(usuario, attrs)
 
   @doc "Salva nome, username, telefone, bio e foto."
   def update_perfil(%Usuario{} = usuario, attrs) do

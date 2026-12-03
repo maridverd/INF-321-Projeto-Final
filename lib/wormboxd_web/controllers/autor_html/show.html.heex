@@ -23,7 +23,9 @@
 
         <dl class="autor-stats">
           <div class="autor-stat">
-            <dt>{if length(@livros) == 1, do: "Livro no catálogo", else: "Livros no catálogo"}</dt>
+            <dt>
+              {if length(@livros) == 1, do: "Livro no catálogo", else: "Livros no catálogo"}
+            </dt>
             <dd>{length(@livros)}</dd>
           </div>
           <div class="autor-stat">
@@ -40,7 +42,9 @@
 
     <%!-- ---------- Livros no catálogo ---------- --%>
     <section class="shelf">
-      <div class="shelf-header"><h2>Livros de {@autor.nome}</h2></div>
+      <div class="shelf-header">
+        <h2>Livros de {@autor.nome}</h2>
+      </div>
       <div :if={@livros != []} class="shelf-row">
         <.book_card :for={l <- @livros} livro={l} href={~p"/livros/#{l.id}"} />
       </div>
@@ -49,7 +53,9 @@
 
     <%!-- ---------- Outras obras (fora do catálogo) ---------- --%>
     <section :if={@autor.obras != []} class="shelf">
-      <div class="shelf-header"><h2>Outras obras</h2></div>
+      <div class="shelf-header">
+        <h2>Outras obras</h2>
+      </div>
       <ul class="autor-obras">
         <li :for={o <- @autor.obras} class="autor-obra">
           <span class="autor-obra-titulo">{o.titulo}</span>

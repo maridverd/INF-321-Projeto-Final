@@ -3,10 +3,15 @@
     titulo="Lendo Agora"
     livros={@lendo_agora}
     href={&modal_href(@caminho, &1)}
-    ver_todos
+    ver_todos={~p"/prateleiras/lendo-agora"}
     vazio="Você ainda não está lendo nenhum livro."
   />
-  <.shelf titulo="Recomendados" livros={@recomendados} href={&modal_href(@caminho, &1)} ver_todos />
+  <.shelf
+    titulo="Recomendados"
+    livros={@recomendados}
+    href={&modal_href(@caminho, &1)}
+    ver_todos={~p"/prateleiras/recomendados"}
+  />
 
   <.book_modal :if={@modal} {@modal} />
 </Layouts.app>

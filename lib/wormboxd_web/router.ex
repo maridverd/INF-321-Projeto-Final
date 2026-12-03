@@ -23,6 +23,8 @@ defmodule WormboxdWeb.Router do
     pipe_through [:browser, :require_authenticated_usuario]
 
     get "/", HomeController, :index
+    get "/prateleiras/lendo-agora", PrateleiraController, :lendo_agora
+    get "/prateleiras/recomendados", PrateleiraController, :recomendados
     get "/livros/:id", LivroController, :show
     post "/livros/:id/avaliacao", AvaliacaoController, :salvar
     post "/livros/:id/estante", EstanteController, :salvar

@@ -11,7 +11,9 @@ defmodule WormboxdWeb.LivroController do
 
     # resenhas: a sua primeiro (no template), depois as da comunidade
     {minhas, comunidade} =
-      livro.id |> Avaliacoes.avaliacoes_do_livro() |> Enum.split_with(&(&1.usuario_id == usuario.id))
+      livro.id
+      |> Avaliacoes.avaliacoes_do_livro()
+      |> Enum.split_with(&(&1.usuario_id == usuario.id))
 
     render(conn, :show,
       page_title: livro.titulo,

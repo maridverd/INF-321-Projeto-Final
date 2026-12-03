@@ -44,7 +44,9 @@ defmodule Wormboxd.Contas.UsuarioToken do
   def build_session_token(usuario) do
     token = :crypto.strong_rand_bytes(@rand_size)
     dt = usuario.authenticated_at || DateTime.utc_now(:second)
-    {token, %UsuarioToken{token: token, context: "session", usuario_id: usuario.id, authenticated_at: dt}}
+
+    {token,
+     %UsuarioToken{token: token, context: "session", usuario_id: usuario.id, authenticated_at: dt}}
   end
 
   @doc """

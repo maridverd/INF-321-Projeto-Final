@@ -10,7 +10,8 @@ defmodule WormboxdWeb.UsuarioRegistrationHTML do
   attr :rest, :global, include: ~w(autocomplete placeholder inputmode maxlength data-telefone)
 
   def campo(assigns) do
-    assigns = assign(assigns, :erro, assigns.field.errors |> Enum.map(&translate_error/1) |> List.first())
+    assigns =
+      assign(assigns, :erro, assigns.field.errors |> Enum.map(&translate_error/1) |> List.first())
 
     ~H"""
     <label class={["entrada-campo", @erro && "entrada-campo--erro"]}>

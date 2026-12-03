@@ -23,8 +23,14 @@ defmodule Wormboxd.Avaliacoes.Avaliacao do
     |> cast(attrs, [:nota, :resenha])
     |> validate_required([:nota], message: "Escolha uma nota.")
     |> validate_inclusion(:nota, @notas, message: "A nota vai de 0,5 a 5, de meia em meia.")
-    |> validate_length(:resenha, max: 1000, message: "A resenha pode ter no máximo 1000 caracteres.")
-    |> check_constraint(:nota, name: :nota_valida, message: "A nota vai de 0,5 a 5, de meia em meia.")
+    |> validate_length(:resenha,
+      max: 1000,
+      message: "A resenha pode ter no máximo 1000 caracteres."
+    )
+    |> check_constraint(:nota,
+      name: :nota_valida,
+      message: "A nota vai de 0,5 a 5, de meia em meia."
+    )
     |> unique_constraint([:usuario_id, :livro_id], message: "Você já avaliou esse livro.")
   end
 end

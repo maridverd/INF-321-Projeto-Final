@@ -13,6 +13,7 @@ defmodule Wormboxd.Catalogo.Livro do
 
     belongs_to :autor, Wormboxd.Catalogo.Autor
     has_many :avaliacoes, Wormboxd.Avaliacoes.Avaliacao
+
     many_to_many :generos, Wormboxd.Catalogo.Genero,
       join_through: "livro_generos",
       on_replace: :delete,

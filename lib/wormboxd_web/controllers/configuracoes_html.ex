@@ -10,7 +10,8 @@ defmodule WormboxdWeb.ConfiguracoesHTML do
   slot :inner_block, required: true
 
   def campo(assigns) do
-    assigns = assign(assigns, :erro, assigns.field.errors |> Enum.map(&translate_error/1) |> List.first())
+    assigns =
+      assign(assigns, :erro, assigns.field.errors |> Enum.map(&translate_error/1) |> List.first())
 
     ~H"""
     <div class={["field", @erro && "has-error"]}>

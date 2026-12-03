@@ -36,14 +36,19 @@ defmodule Wormboxd.EstantesTest do
       item_estante = item_estante_fixture()
       update_attrs = %{status: :lido, progresso: 43}
 
-      assert {:ok, %ItemEstante{} = item_estante} = Estantes.update_item_estante(item_estante, update_attrs)
+      assert {:ok, %ItemEstante{} = item_estante} =
+               Estantes.update_item_estante(item_estante, update_attrs)
+
       assert item_estante.status == :lido
       assert item_estante.progresso == 43
     end
 
     test "update_item_estante/2 with invalid data returns error changeset" do
       item_estante = item_estante_fixture()
-      assert {:error, %Ecto.Changeset{}} = Estantes.update_item_estante(item_estante, @invalid_attrs)
+
+      assert {:error, %Ecto.Changeset{}} =
+               Estantes.update_item_estante(item_estante, @invalid_attrs)
+
       assert item_estante == Estantes.get_item_estante!(item_estante.id)
     end
 

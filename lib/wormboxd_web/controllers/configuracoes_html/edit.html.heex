@@ -23,7 +23,11 @@
       <%!-- ---------- Foto ---------- --%>
       <div class="photo-row">
         <div class="photo-preview">
-          <img id="foto-preview" src={@form[:foto].value || ~p"/images/avatar.svg"} alt="Foto de perfil" />
+          <img
+            id="foto-preview"
+            src={@form[:foto].value || ~p"/images/avatar.svg"}
+            alt="Foto de perfil"
+          />
         </div>
         <div class="photo-actions">
           <div class="photo-buttons">
