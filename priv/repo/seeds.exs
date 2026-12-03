@@ -10,7 +10,7 @@
 
 alias Wormboxd.Repo
 alias Wormboxd.Contas.{Usuario, UsuarioToken}
-alias Wormboxd.Catalogo.{Autor, Obra, Livro, Genero}
+alias Wormboxd.Catalogo.{Autor, Obra, Livro, Genero, Imagens}
 alias Wormboxd.Estantes.ItemEstante
 alias Wormboxd.Avaliacoes.Avaliacao
 
@@ -49,6 +49,7 @@ generos =
   end
 
 # ---------- Autores (autores.js) e outras obras ----------
+# A foto vem de priv/static/images/autores/<slug>.jpg, se o arquivo existir
 autores = [
   %{
     slug: "jeff-kinney",
@@ -160,7 +161,8 @@ autores = [
 
 autor_por_nome =
   for dados <- autores, into: %{} do
-    autor = Repo.insert!(struct(Autor, Map.delete(dados, :obras)))
+    dados_autor = dados |> Map.delete(:obras) |> Map.put(:foto, Imagens.foto(dados.slug))
+    autor = Repo.insert!(struct(Autor, dados_autor))
 
     for {titulo, ano} <- dados.obras do
       Repo.insert!(%Obra{autor_id: autor.id, titulo: titulo, ano: ano})
@@ -171,6 +173,7 @@ autor_por_nome =
 
 # ---------- Livros (livros.js + detalhesLivros.js) ----------
 # {id do React, título, autor, ano, páginas, gêneros, sinopse}
+# A capa vem de priv/static/images/capas/<título em slug>.jpg, se o arquivo existir
 livros = [
   {1, "Diário de um Banana", "Jeff Kinney", 2007, 224, ["Infantojuvenil"],
    "Greg Heffley acaba de entrar no ensino fundamental e está decidido a ficar famoso. Enquanto tenta sobreviver ao primeiro ano, ele anota em seu diário as confusões com o melhor amigo Rowley, o irmão mais velho e os colegas, tudo contado com muito humor e ilustrações."},
@@ -199,7 +202,8 @@ livro_por_id =
         autor_id: autor_por_nome[autor].id,
         ano: ano,
         paginas: paginas,
-        sinopse: sinopse
+        sinopse: sinopse,
+        capa: Imagens.capa(titulo)
       })
 
     # tabela de ligação livro <-> gênero

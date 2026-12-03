@@ -173,14 +173,11 @@ const salvarRecente = (texto) => {
   try { localStorage.setItem(CHAVE_RECENTES, JSON.stringify(lista)) } catch { /* sem armazenamento */ }
 }
 
-document.querySelector("form[data-busca]")?.addEventListener("submit", (e) => {
-  const campo = e.target.querySelector("input[name=q]")
-  if (!campo.value.trim()) { e.preventDefault(); return }
-  salvarRecente(campo.value)
-})
-
-const secaoRecentes = document.getElementById("buscas-recentes")
-if (secaoRecentes) {
+// Chips das buscas recentes na tela inicial da Pesquisa. É uma função porque
+// a busca enquanto digita troca a tela inteira e eles precisam ser refeitos.
+const montarRecentes = () => {
+  const secaoRecentes = document.getElementById("buscas-recentes")
+  if (!secaoRecentes) return
   const lista = secaoRecentes.querySelector("[data-lista-recentes]")
   const recentes = lerRecentes()
   recentes.forEach((r) => {
@@ -195,6 +192,83 @@ if (secaoRecentes) {
     try { localStorage.removeItem(CHAVE_RECENTES) } catch { /* ignora */ }
     secaoRecentes.hidden = true
   })
+}
+montarRecentes()
+
+// ---------- Barra de pesquisa do Header (Header.jsx + SearchBar.jsx) ----------
+// Na tela Pesquisa, os resultados mudam enquanto a pessoa digita: o JS pede a
+// mesma página ao servidor (/pesquisa?q=...) e troca só o conteúdo de .pesquisa.
+// Sem JS, continua funcionando pelo Enter (o formulário faz GET /pesquisa).
+const formBusca = document.querySelector("form[data-busca]")
+const campoBusca = formBusca?.querySelector("input[name=q]")
+const naPesquisa = window.location.pathname === "/pesquisa"
+
+// URL da pesquisa com o texto digitado, mantendo o filtro de gênero (sem o modal)
+const urlPesquisa = (texto) => {
+  const params = new URLSearchParams(naPesquisa ? window.location.search : "")
+  params.delete("livro")
+  params.delete("avaliar")
+  if (texto.trim()) params.set("q", texto.trim())
+  else params.delete("q")
+  const query = params.toString()
+  return query ? `/pesquisa?${query}` : "/pesquisa"
+}
+
+let esperaBusca
+let buscaEmAndamento
+
+const atualizarPesquisa = async (texto) => {
+  const url = urlPesquisa(texto)
+  buscaEmAndamento?.abort() // a resposta de uma letra antiga não pode chegar depois da nova
+  buscaEmAndamento = new AbortController()
+  document.querySelector(".pesquisa")?.setAttribute("aria-busy", "true")
+
+  try {
+    const resposta = await fetch(url, {signal: buscaEmAndamento.signal})
+    const html = await resposta.text()
+    const nova = new DOMParser().parseFromString(html, "text/html").querySelector(".pesquisa")
+    // Sem .pesquisa na resposta (ex.: a sessão expirou e veio a tela de login): navega de verdade
+    if (!resposta.ok || !nova) { window.location.href = url; return }
+
+    document.querySelector(".pesquisa").replaceWith(nova)
+    montarRecentes()
+    // Atualiza a URL sem criar uma entrada no histórico a cada letra (o replace do React)
+    window.history.replaceState(null, "", url)
+  } catch (erro) {
+    if (erro.name !== "AbortError") window.location.href = url
+  }
+}
+
+if (formBusca && campoBusca) {
+  if (naPesquisa) {
+    campoBusca.addEventListener("input", () => {
+      clearTimeout(esperaBusca)
+      esperaBusca = setTimeout(() => atualizarPesquisa(campoBusca.value), 250)
+    })
+
+    // Enter: busca na hora (sem recarregar) e guarda nas buscas recentes
+    formBusca.addEventListener("submit", (e) => {
+      e.preventDefault()
+      clearTimeout(esperaBusca)
+      salvarRecente(campoBusca.value)
+      atualizarPesquisa(campoBusca.value)
+    })
+
+    // Chegou na Pesquisa: cursor no fim do campo, pronto para digitar (se o modal não estiver aberto)
+    if (!overlay) {
+      campoBusca.focus()
+      campoBusca.setSelectionRange(campoBusca.value.length, campoBusca.value.length)
+    }
+  } else {
+    // Nas outras telas, clicar na barra ou começar a digitar leva para a Pesquisa (o onAbrir do React)
+    campoBusca.addEventListener("click", () => { window.location.href = "/pesquisa" })
+    campoBusca.addEventListener("input", () => { window.location.href = urlPesquisa(campoBusca.value) })
+
+    formBusca.addEventListener("submit", (e) => {
+      if (!campoBusca.value.trim()) { e.preventDefault(); return }
+      salvarRecente(campoBusca.value)
+    })
+  }
 }
 
 // ---------- Login e Cadastro ----------

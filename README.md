@@ -44,6 +44,7 @@ E-mails (link de acesso, troca de e-mail) não são enviados de verdade em desen
 | Login | `/usuarios/log-in` | `UsuarioSessionController` (phx.gen.auth) |
 | Cadastro | `/usuarios/register` | `UsuarioRegistrationController` |
 | Home | `/` | `HomeController` |
+| "Ver todos" das prateleiras da Home | `/prateleiras/lendo-agora`, `/prateleiras/recomendados` | `PrateleiraController` |
 | Livro | `/livros/:id` | `LivroController` |
 | Autor | `/autores/:slug` (ex.: `/autores/clarice-lispector`) | `AutorController` |
 | Perfil | `/perfil` | `PerfilController` |
@@ -54,7 +55,7 @@ E-mails (link de acesso, troca de e-mail) não são enviados de verdade em desen
 
 Tudo exceto Login e Cadastro exige login; sem login, a pessoa é mandada para `/usuarios/log-in`.
 
-**Modal do livro**: no React era um `useState`; aqui é a URL. Em Home, Perfil, Pesquisa e na página do livro, `?livro=3` abre o modal e `?livro=3&avaliar=1` abre no modo avaliar (`WormboxdWeb.ModalLivro`). O formulário de avaliação faz `POST /livros/:id/avaliacao` e volta para a mesma tela.
+**Modal do livro**: no React era um `useState`; aqui é a URL. Em Home, "Ver todos", Perfil, Pesquisa e na página do livro, `?livro=3` abre o modal e `?livro=3&avaliar=1` abre no modo avaliar (`WormboxdWeb.ModalLivro`). O formulário de avaliação faz `POST /livros/:id/avaliacao` e volta para a mesma tela.
 
 ---
 
@@ -65,6 +66,7 @@ lib/
   wormboxd/                         # regras de negócio e banco (contextos do Ecto)
     contas.ex, contas/usuario.ex    #   usuários, login, cadastro e perfil
     catalogo.ex                     #   livros, autores, obras, gêneros, busca, recomendados, notas
+    catalogo/imagens.ex             #   onde ficam as capas e fotos de autor (ver "Capas e fotos")
     estantes.ex                     #   estante do usuário (lendo / lido / quero ler)
     avaliacoes.ex                   #   notas e resenhas
   wormboxd_web/                     # parte web
@@ -77,6 +79,9 @@ assets/css/app.css                  # todo o CSS (os .css do React juntos + ajus
 assets/js/app.js                    # o JS: modal, estrelas, contadores, buscas recentes, telefone, foto
 priv/repo/migrations/               # criação das tabelas
 priv/repo/seeds.exs                 # dados de exemplo (vindos de react-legacy/src/data)
+priv/repo/imagens.exs               # baixa as capas que faltam e atualiza capa/foto no banco
+priv/static/images/capas/           # capas dos livros (vão para o git)
+priv/static/images/autores/         # fotos dos autores (vão para o git)
 ```
 
 Regra do grupo: **controller não fala com o `Repo` direto** — toda consulta é uma função de um contexto (`Catalogo`, `Avaliacoes`...), e o controller só chama essa função.
@@ -182,13 +187,13 @@ Apagar um usuário apaga junto a estante e as avaliações dele (`ON DELETE CASC
 
 | Na tela | Função |
 | --- | --- |
-| "Lendo Agora" (Home e Perfil), "Quero ler" | `Estantes.itens_por_status/2`, `Estantes.livros_por_status/2` |
-| "Recomendados" / "Sugestões": maior média que o usuário não tem na estante | `Catalogo.recomendados/2` |
+| "Lendo Agora" (Home e Perfil), "Quero ler" | `Estantes.itens_por_status/3`, `Estantes.livros_por_status/3` (3º argumento = limite; `nil` = todos) |
+| "Recomendados" / "Sugestões": maior média que o usuário não tem na estante | `Catalogo.recomendados/2` (2º argumento = limite, padrão 10; `nil` = todos) |
 | Média, total e distribuição das notas (página do livro) | `Catalogo.resumo_notas/1` |
 | Avaliações e nota média do autor | `Catalogo.resumo_autor/1` |
 | Busca por título/autor e gênero | `Catalogo.buscar_livros/2` |
 | Estatísticas do Perfil, "Livros lidos" | calculadas no `PerfilController` |
-| Buscas recentes | ficam no navegador (`localStorage`), como no React |
+| Buscas recentes | ficam no navegador (`localStorage`), como no React; entram ao apertar Enter |
 
 ### Mudando o banco
 
@@ -196,6 +201,23 @@ Apagar um usuário apaga junto a estante e as avaliações dele (`ON DELETE CASC
 2. Atualize o schema (`lib/wormboxd/.../*.ex`) e o changeset.
 3. Se precisar de dados, atualize o `priv/repo/seeds.exs`.
 4. Quem puxar a mudança roda `mix ecto.migrate` (ou `mix ecto.reset`).
+
+### Capas e fotos de autor
+
+As imagens são arquivos do projeto; o banco guarda só o caminho (`livros.capa`, `autores.foto`). O nome do arquivo é o título do livro ou o slug do autor, sem acentos, em minúsculas e com hífens (`.jpg`, `.jpeg`, `.png` ou `.webp`):
+
+| Pasta | Exemplo |
+| --- | --- |
+| `priv/static/images/capas/` | `a-hora-da-estrela.jpg`, `memorias-postumas-de-bras-cubas.jpg`, `the-stranger.jpg` |
+| `priv/static/images/autores/` | `clarice-lispector.jpg`, `machado-de-assis.jpg` (o mesmo slug da URL `/autores/...`) |
+
+```bash
+mix run priv/repo/imagens.exs   # baixa da Open Library as capas que faltam e atualiza o banco
+```
+
+O script não apaga nada nem sobrescreve arquivos: para trocar uma capa, substitua o arquivo e rode de novo. Fotos de autor não são baixadas: coloque o arquivo na pasta e rode o script (ou `mix run priv/repo/seeds.exs`, que também lê as pastas). Livro sem capa mostra o fundo bege, e autor sem foto mostra o avatar padrão.
+
+Para adicionar um livro ou autor novo com imagem: coloque o arquivo com o nome certo e cadastre normalmente no `seeds.exs`.
 
 ---
 
@@ -207,12 +229,12 @@ Apagar um usuário apaga junto a estante e as avaliações dele (`ON DELETE CASC
 - [x] Editar perfil com upload de foto
 - [x] Estante: botões Lendo / Lido / Quero ler / Remover (modal e página do livro) e progresso de leitura no Perfil (`EstanteController`)
 - [x] Banco com as 9 tabelas, restrições e seeds com os dados do React
+- [x] **"Ver todos"** das prateleiras da Home: a Home mostra até 10 livros por prateleira e o link abre a prateleira inteira em grade (`PrateleiraController`), com o modal do livro funcionando lá também
+- [x] **Busca enquanto digita** na Pesquisa: o `app.js` pede `/pesquisa?q=...` ao servidor 250 ms depois da última letra e troca só o conteúdo da tela (sem recarregar e sem LiveView); nas outras telas, clicar na barra leva para a Pesquisa, como no React
+- [x] **Capas e fotos de autor** em `priv/static/images/` (ver [Capas e fotos de autor](#capas-e-fotos-de-autor))
 
 ## O que falta (para dividir no grupo)
 
-- [ ] **"Ver todos"** das prateleiras da Home (hoje o link não leva a lugar nenhum, como no React).
-- [ ] **Capas e fotos de autor**: os campos existem (`livros.capa`, `autores.foto`), falta cadastrar as imagens.
-- [ ] **Busca enquanto digita** na Pesquisa (no React atualizava a cada letra; aqui é ao apertar Enter).
 - [ ] **Amigos e notificações**: o botão da sidebar e o sino ainda não fazem nada (as tabelas ficaram de fora do banco por enquanto).
 - [ ] **Testes**: os gerados pelo phx.gen.auth criam usuário só com e-mail; ajustar `test/support/fixtures/contas_fixtures.ex` para mandar `nome`, `username`, `telefone` e senha.
 
