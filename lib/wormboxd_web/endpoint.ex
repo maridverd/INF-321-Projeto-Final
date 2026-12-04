@@ -11,6 +11,11 @@ defmodule WormboxdWeb.Endpoint do
     same_site: "Lax"
   ]
 
+  # Tempo real (sino, amigos): ver WormboxdWeb.UsuarioSocket e Wormboxd.Atualizacoes
+  socket "/socket", WormboxdWeb.UsuarioSocket,
+    websocket: true,
+    longpoll: false
+
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [connect_info: [session: @session_options]],
     longpoll: [connect_info: [session: @session_options]]

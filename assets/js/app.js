@@ -331,3 +331,65 @@ document.querySelectorAll(".flash").forEach((flash) => {
     setTimeout(() => flash.remove(), 300)
   }, 4000)
 })
+// ---------- Modal de notificações (<details> do sino): fecha ao clicar fora ou com Esc ----------
+// Busca o sino a cada evento (e não uma vez só) porque o tempo real troca o elemento.
+document.addEventListener("click", (e) => {
+  const notif = document.querySelector("[data-notificacoes]")
+  if (notif?.open && !notif.contains(e.target)) notif.open = false
+})
+document.addEventListener("keydown", (e) => {
+  const notif = document.querySelector("[data-notificacoes]")
+  if (e.key === "Escape" && notif?.open) {
+    notif.open = false
+    notif.querySelector("summary").focus()
+  }
+})
+
+// ---------- Tempo real: canal do usuário (WormboxdWeb.UsuarioChannel) ----------
+// O servidor avisa "o assunto X mudou" (notificacoes, amizades). Aqui a página atual
+// é buscada de novo em segundo plano e só as regiões com data-atualiza="X" são
+// trocadas — sem recarregar, sem perder a rolagem nem o que está sendo digitado.
+const metaSocket = document.querySelector("meta[name='usuario-socket']")
+if (metaSocket) {
+  const assuntosPendentes = new Set()
+  let espera = null
+
+  const atualizarRegioes = async () => {
+    const assuntos = [...assuntosPendentes]
+    assuntosPendentes.clear()
+
+    const seletor = assuntos.map((a) => `[data-atualiza~="${a}"][id]`).join(",")
+    if (!document.querySelector(seletor)) return
+
+    try {
+      const resposta = await fetch(location.href)
+      if (!resposta.ok) return
+      const nova = new DOMParser().parseFromString(await resposta.text(), "text/html")
+
+      document.querySelectorAll(seletor).forEach((antiga) => {
+        const substituta = nova.getElementById(antiga.id)
+        if (!substituta) return
+        // o modal do sino continua aberto se estava aberto
+        if (antiga.tagName === "DETAILS") substituta.open = antiga.open
+        antiga.replaceWith(substituta)
+      })
+    } catch (_) {
+      // sem conexão: a próxima atualização ou um F5 resolve
+    }
+  }
+
+  // Uma ação costuma gerar mais de um aviso ao mesmo tempo (pedir amizade avisa
+  // "amizades" e "notificacoes"): junta tudo que chegar em 150ms numa busca só.
+  const agendar = (assunto) => {
+    assuntosPendentes.add(assunto)
+    clearTimeout(espera)
+    espera = setTimeout(atualizarRegioes, 150)
+  }
+
+  const socket = new Socket("/socket", {params: {token: metaSocket.content}})
+  socket.connect()
+
+  const canal = socket.channel(`usuario:${metaSocket.dataset.usuarioId}`)
+  canal.on("atualizacao", ({assunto}) => agendar(assunto))
+  canal.join()
+}

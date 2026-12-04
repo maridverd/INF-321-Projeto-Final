@@ -2,6 +2,7 @@ defmodule Wormboxd.Amizades do
   import Ecto.Query, warn: false
 
   alias Wormboxd.Repo
+  alias Wormboxd.{Atualizacoes, Notificacoes}
   alias Wormboxd.Amizades.Amizade
 
   def list_amizades() do
@@ -16,6 +17,14 @@ defmodule Wormboxd.Amizades do
     %Amizade{solicitante_id: solicitante_id, destinatario_id: destinatario_id}
     |> Amizade.changeset(%{})
     |> Repo.insert()
+    |> case do
+      {:ok, amizade} ->
+        Notificacoes.criar(destinatario_id, solicitante_id, :pedido_amizade)
+        Atualizacoes.avisar([solicitante_id, destinatario_id], :amizades)
+        {:ok, amizade}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
   end
 
   def delete_amizade(%Amizade{} = amizade) do
@@ -34,7 +43,7 @@ defmodule Wormboxd.Amizades do
 
   def listar_amigos(usuario_id) do
     from(a in Amizade,
-      where: (a.status == :aceita and a.solicitante_id == ^usuario_id) or a.destinatario_id == ^usuario_id,
+      where: a.status == :aceita and (a.solicitante_id == ^usuario_id or a.destinatario_id == ^usuario_id),
       preload: [:solicitante, :destinatario]
     )
     |> Repo.all()
@@ -51,14 +60,30 @@ defmodule Wormboxd.Amizades do
     ) do
       nil -> {:error, :nao_encontrado}
       amizade -> amizade |> Ecto.Changeset.change(status: :aceita) |> Repo.update()
+      |> case do
+        {:ok, amizade} ->
+          Notificacoes.criar(solicitante_id, usuario_id, :amizade_aceita)
+          Atualizacoes.avisar([solicitante_id, usuario_id], :amizades)
+          {:ok, amizade}
+
+        error ->
+          error
+      end
     end
   end
 
   def remover(usuario_id, solicitante_id) do
-    from(a in Amizade,
-    where:  (a.solicitante_id == ^usuario_id and a.destinatario_id == ^solicitante_id) or
-        (a.solicitante_id == ^solicitante_id and a.destinatario_id == ^usuario_id))
-        |> Repo.delete_all()
+    resultado =
+      from(a in Amizade,
+        where:
+          (a.solicitante_id == ^usuario_id and a.destinatario_id == ^solicitante_id) or
+            (a.solicitante_id == ^solicitante_id and a.destinatario_id == ^usuario_id)
+      )
+      |> Repo.delete_all()
+
+    # os dois lados: quem desfez e quem foi desfeito
+    Atualizacoes.avisar([usuario_id, solicitante_id], :amizades)
+    resultado
   end
 
   def status_com(_usuario_id, []), do: %{}

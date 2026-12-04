@@ -24,38 +24,41 @@
         <button type="submit" class="btn btn-primary">Buscar</button>
       </form>
 
-      <p :if={@q != "" and @resultados == []} class="profile-empty amigos-vazio">
-        Ninguém encontrado para "{@q}".
-      </p>
+      <%!-- só os resultados são atualizados em tempo real (o campo de busca não, para não apagar o que a pessoa está digitando) --%>
+      <div id="amigos-resultados" data-atualiza="amizades">
+        <p :if={@q != "" and @resultados == []} class="profile-empty amigos-vazio">
+          Ninguém encontrado para "{@q}".
+        </p>
 
-      <div :if={@resultados != []} class="amigos-lista">
-        <.pessoa :for={u <- @resultados} usuario={u}>
-          <%= case Map.get(@status, u.id) do %>
-            <% nil -> %>
-              <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="post">
-                <input type="hidden" name="q" value={@q} />
-                <button class="btn btn-primary btn-sm">Adicionar</button>
-              </.form>
-            <% :enviado -> %>
-              <span class="amigos-tag">Pedido enviado</span>
-              <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="delete">
-                <input type="hidden" name="q" value={@q} />
-                <button class="btn btn-ghost btn-sm">Cancelar</button>
-              </.form>
-            <% :recebido -> %>
-              <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="put">
-                <input type="hidden" name="q" value={@q} />
-                <button class="btn btn-soft btn-sm">Aceitar pedido</button>
-              </.form>
-            <% :amigos -> %>
-              <span class="amigos-tag amigos-tag-ok">Amigos</span>
-          <% end %>
-        </.pessoa>
+        <div :if={@resultados != []} class="amigos-lista">
+          <.pessoa :for={u <- @resultados} usuario={u}>
+            <%= case Map.get(@status, u.id) do %>
+              <% nil -> %>
+                <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="post">
+                  <input type="hidden" name="q" value={@q} />
+                  <button class="btn btn-primary btn-sm">Adicionar</button>
+                </.form>
+              <% :enviado -> %>
+                <span class="amigos-tag">Pedido enviado</span>
+                <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="delete">
+                  <input type="hidden" name="q" value={@q} />
+                  <button class="btn btn-ghost btn-sm">Cancelar</button>
+                </.form>
+              <% :recebido -> %>
+                <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="put">
+                  <input type="hidden" name="q" value={@q} />
+                  <button class="btn btn-soft btn-sm">Aceitar pedido</button>
+                </.form>
+              <% :amigos -> %>
+                <span class="amigos-tag amigos-tag-ok">Amigos</span>
+            <% end %>
+          </.pessoa>
+        </div>
       </div>
     </section>
 
     <%!-- ---------- Pedidos recebidos ---------- --%>
-    <section class="shelf">
+    <section class="shelf" id="amigos-pedidos" data-atualiza="amizades">
       <div class="shelf-header">
         <h2>Pedidos de amizade</h2>
         <span :if={@pedidos != []} class="amigos-contador">{length(@pedidos)}</span>
@@ -76,7 +79,7 @@
     </section>
 
     <%!-- ---------- Amigos ---------- --%>
-    <section class="shelf">
+    <section class="shelf" id="amigos-lista" data-atualiza="amizades">
       <div class="shelf-header">
         <h2>Seus amigos</h2>
         <span :if={@amigos != []} class="amigos-contador">{length(@amigos)}</span>

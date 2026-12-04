@@ -1,0 +1,34 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="notificacoes-page" id="notificacoes-pagina" data-atualiza="notificacoes">
+    <div class="notificacoes-topo">
+      <h1>Notificações</h1>
+      <.form
+        :if={@novas != []}
+        for={%{}}
+        action={~p"/notificacoes/lidas"}
+        method="put"
+      >
+        <button class="btn btn-soft btn-sm">Marcar todas como lidas</button>
+      </.form>
+    </div>
+
+    <p :if={@notificacoes == []} class="profile-empty">
+      Nada por aqui ainda. Quando alguém te mandar um pedido de amizade ou um amigo
+      terminar um livro, aparece aqui.
+    </p>
+
+    <section :if={@novas != []} class="notificacoes-grupo">
+      <h2>Novas <span class="amigos-contador">{length(@novas)}</span></h2>
+      <div class="notificacoes-card">
+        <.notificacao :for={n <- @novas} notificacao={n} />
+      </div>
+    </section>
+
+    <section :if={@anteriores != []} class="notificacoes-grupo">
+      <h2>Anteriores</h2>
+      <div class="notificacoes-card">
+        <.notificacao :for={n <- @anteriores} notificacao={n} />
+      </div>
+    </section>
+  </div>
+</Layouts.app>

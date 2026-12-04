@@ -7,6 +7,7 @@ defmodule Wormboxd.Estantes do
   alias Wormboxd.Repo
 
   alias Wormboxd.Estantes.ItemEstante
+  alias Wormboxd.Notificacoes
 
   @doc """
   Returns the list of estante.
@@ -130,11 +131,29 @@ defmodule Wormboxd.Estantes do
   def get_item(usuario_id, livro_id),
     do: Repo.get_by(ItemEstante, usuario_id: usuario_id, livro_id: livro_id)
 
-  @doc "Coloca o livro na estante ou muda o status/progresso, se já estiver lá."
+  @doc """
+  Coloca o livro na estante ou muda o status/progresso, se já estiver lá.
+  Quando o livro passa a "lido" (e antes não era), avisa os amigos do usuário.
+  """
   def definir_status(usuario_id, livro_id, attrs) do
-    (get_item(usuario_id, livro_id) || %ItemEstante{usuario_id: usuario_id, livro_id: livro_id})
+    existente = get_item(usuario_id, livro_id)
+    # status antes da mudança; nil se o livro ainda não estava na estante
+    status_antes = existente && existente.status
+
+    (existente || %ItemEstante{usuario_id: usuario_id, livro_id: livro_id})
     |> ItemEstante.changeset(attrs)
     |> Repo.insert_or_update()
+    |> case do
+      {:ok, item} ->
+        if item.status == :lido and status_antes != :lido do
+          Notificacoes.notificar_amigos(usuario_id, :amigo_terminou_livro, livro_id)
+        end
+
+        {:ok, item}
+
+      error ->
+        error
+    end
   end
 
   @doc "Tira o livro da estante."

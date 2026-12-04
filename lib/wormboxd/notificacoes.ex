@@ -6,7 +6,7 @@ defmodule Wormboxd.Notificacoes do
   import Ecto.Query, warn: false
 
   alias Wormboxd.Repo
-  alias Wormboxd.Amizades
+  alias Wormboxd.{Amizades, Atualizacoes}
   alias Wormboxd.Notificacoes.Notificacao
 
   @doc """
@@ -19,6 +19,14 @@ defmodule Wormboxd.Notificacoes do
     %Notificacao{usuario_id: usuario_id, ator_id: ator_id, livro_id: livro_id}
     |> Notificacao.changeset(%{tipo: tipo})
     |> Repo.insert()
+    |> case do
+      {:ok, notificacao} ->
+        Atualizacoes.avisar(usuario_id, :notificacoes)
+        {:ok, notificacao}
+
+      error ->
+        error
+    end
   end
 
   @doc """
@@ -30,10 +38,12 @@ defmodule Wormboxd.Notificacoes do
     # insert_all não preenche os timestamps nem passa pelo changeset
     agora = agora()
 
+    amigos_ids = Enum.map(Amizades.listar_amigos(ator_id), & &1.id)
+
     linhas =
-      for amigo <- Amizades.listar_amigos(ator_id) do
+      for amigo_id <- amigos_ids do
         %{
-          usuario_id: amigo.id,
+          usuario_id: amigo_id,
           ator_id: ator_id,
           livro_id: livro_id,
           tipo: tipo,
@@ -43,7 +53,13 @@ defmodule Wormboxd.Notificacoes do
         }
       end
 
-    if linhas == [], do: {0, nil}, else: Repo.insert_all(Notificacao, linhas)
+    if linhas == [] do
+      {0, nil}
+    else
+      resultado = Repo.insert_all(Notificacao, linhas)
+      Atualizacoes.avisar(amigos_ids, :notificacoes)
+      resultado
+    end
   end
 
   @doc "As notificações de `usuario_id`, mais recentes primeiro, com ator e livro carregados."
@@ -71,15 +87,28 @@ defmodule Wormboxd.Notificacoes do
   ninguém marca a notificação de outra pessoa. Retorna `{quantidade, nil}`.
   """
   def marcar_como_lida(usuario_id, notificacao_id) do
-    from(n in Notificacao, where: n.id == ^notificacao_id and n.usuario_id == ^usuario_id)
-    |> Repo.update_all(set: [status: :lido, updated_at: agora()])
+    resultado =
+      from(n in Notificacao, where: n.id == ^notificacao_id and n.usuario_id == ^usuario_id)
+      |> Repo.update_all(set: [status: :lido, updated_at: agora()])
+
+    # as outras abas abertas da mesma pessoa também tiram o destaque
+    Atualizacoes.avisar(usuario_id, :notificacoes)
+    resultado
   end
 
   @doc "Marca todas as não lidas de `usuario_id` como lidas."
   def marcar_todas(usuario_id) do
-    from(n in Notificacao, where: n.usuario_id == ^usuario_id and n.status == :nao_lido)
-    |> Repo.update_all(set: [status: :lido, updated_at: agora()])
+    resultado =
+      from(n in Notificacao, where: n.usuario_id == ^usuario_id and n.status == :nao_lido)
+      |> Repo.update_all(set: [status: :lido, updated_at: agora()])
+
+    Atualizacoes.avisar(usuario_id, :notificacoes)
+    resultado
   end
 
+
+  def get_notificacao!(usuario_id, id) do
+    Repo.get_by!(Notificacao, id: id, usuario_id: usuario_id)
+  end
   defp agora, do: DateTime.utc_now() |> DateTime.truncate(:second)
 end

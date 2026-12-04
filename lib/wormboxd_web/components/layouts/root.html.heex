@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <%!-- tempo real: o app.js conecta no canal do usuário com este token assinado --%>
+    <meta
+      :if={assigns[:current_scope] && @current_scope.usuario}
+      name="usuario-socket"
+      content={Phoenix.Token.sign(WormboxdWeb.Endpoint, "usuario socket", @current_scope.usuario.id)}
+      data-usuario-id={@current_scope.usuario.id}
+    />
     <.live_title default="wormboxd" suffix=" · wormboxd" phx-no-format>{assigns[:page_title]}</.live_title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

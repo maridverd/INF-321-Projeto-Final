@@ -29,7 +29,12 @@ defmodule WormboxdWeb.Layouts do
     <div class="page">
       <.sidebar pagina={@pagina} />
       <main class="content">
-        <.cabecalho usuario={@usuario} busca={@busca} />
+        <.cabecalho
+          usuario={@usuario}
+          busca={@busca}
+          notificacoes={@current_scope && @current_scope.notificacoes_nao_lidas}
+          recentes={(@current_scope && @current_scope.notificacoes_recentes) || []}
+        />
         {render_slot(@inner_block)}
       </main>
     </div>
@@ -83,6 +88,8 @@ defmodule WormboxdWeb.Layouts do
   # as buscas recentes no navegador, como o buscasRecentes.js do React).
   attr :usuario, :map, default: nil
   attr :busca, :string, default: ""
+  attr :notificacoes, :integer, default: 0
+  attr :recentes, :list, default: []
 
   defp cabecalho(assigns) do
     ~H"""
@@ -108,7 +115,34 @@ defmodule WormboxdWeb.Layouts do
           <img src={@usuario.foto || ~p"/images/avatar.svg"} alt={@usuario.nome} />
         </.link>
         <span class="user-name">{@usuario.nome}</span>
-        <button type="button" class="bell" aria-label="Notificações"><.icone_sino /></button>
+        <%!-- Sino: <details> abre e fecha o modal sem JS; o app.js só fecha ao clicar fora / Esc --%>
+        <details class="notif" data-notificacoes id="sino" data-atualiza="notificacoes">
+          <summary class="bell" aria-label="Notificações">
+            <.icone_sino />
+            <span :if={@notificacoes > 0} class="bell-badge">{@notificacoes}</span>
+          </summary>
+
+          <div class="notif-painel" role="dialog" aria-label="Notificações">
+            <div class="notif-topo">
+              <h2>Notificações</h2>
+              <.form
+                :if={@notificacoes > 0}
+                for={%{}}
+                action={~p"/notificacoes/lidas"}
+                method="put"
+              >
+                <button class="link-btn notif-marcar">Marcar todas como lidas</button>
+              </.form>
+            </div>
+
+            <div :if={@recentes != []} class="notif-lista">
+              <.notificacao :for={n <- @recentes} notificacao={n} />
+            </div>
+            <p :if={@recentes == []} class="notif-vazio">Nada por aqui ainda.</p>
+
+            <.link href={~p"/notificacoes"} class="notif-ver-todas">Ver todas</.link>
+          </div>
+        </details>
         <.link href={~p"/usuarios/log-out"} method="delete" class="btn btn-ghost">Sair</.link>
       </div>
     </header>

@@ -18,7 +18,8 @@ defmodule Wormboxd.Contas.Scope do
 
   alias Wormboxd.Contas.Usuario
 
-  defstruct usuario: nil
+  # notificacoes_*: preenchidos pelo plug :contar_notificacoes do router (sino e modal)
+  defstruct usuario: nil, notificacoes_nao_lidas: 0, notificacoes_recentes: []
 
   @doc """
   Creates a scope for the given usuario.

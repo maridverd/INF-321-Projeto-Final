@@ -505,4 +505,60 @@ defmodule WormboxdWeb.Componentes do
     </section>
     """
   end
+
+  # ---------- Notificações (modal do sino e página /notificacoes) ----------
+
+  @doc """
+  Uma notificação: foto de quem causou, a frase (montada pelo tipo) e há quanto tempo.
+  Clicar leva para onde faz sentido: Amigos (amizade) ou o livro (amigo terminou).
+  """
+  attr :notificacao, :map, required: true
+
+  def notificacao(assigns) do
+    ~H"""
+    <.link
+      href={"/notificacoes/#{@notificacao.id}"}
+      class={["notif-item", @notificacao.status == :nao_lido && "notif-item-nova"]}
+    >
+      <img
+        class="notif-foto"
+        src={@notificacao.ator.foto || "/images/avatar.svg"}
+        alt=""
+      />
+      <span class="notif-texto">
+        <span>
+          <strong>{@notificacao.ator.nome}</strong> {notificacao_frase(@notificacao)}
+        </span>
+        <span class="notif-tempo">{tempo_relativo(@notificacao.inserted_at)}</span>
+      </span>
+      <span :if={@notificacao.status == :nao_lido} class="notif-ponto" aria-label="Não lida" />
+    </.link>
+    """
+  end
+
+  defp notificacao_frase(%{tipo: :pedido_amizade}), do: "te enviou um pedido de amizade."
+  defp notificacao_frase(%{tipo: :amizade_aceita}), do: "aceitou seu pedido de amizade."
+
+  defp notificacao_frase(%{tipo: :amigo_terminou_livro, livro: %{titulo: titulo}}),
+    do: "terminou de ler #{titulo}."
+
+  defp notificacao_frase(%{tipo: :amigo_terminou_livro}), do: "terminou um livro."
+
+  def notificacao_destino(%{tipo: :amigo_terminou_livro, livro_id: id}) when not is_nil(id),
+    do: "/livros/#{id}"
+
+  def notificacao_destino(_), do: "/amigos"
+
+  @doc "\"agora\", \"há 5 min\", \"há 3 h\", \"há 2 d\" ou a data (dd/mm/aaaa) depois de uma semana."
+  def tempo_relativo(%DateTime{} = quando) do
+    segundos = DateTime.diff(DateTime.utc_now(), quando)
+
+    cond do
+      segundos < 60 -> "agora"
+      segundos < 3600 -> "há #{div(segundos, 60)} min"
+      segundos < 86_400 -> "há #{div(segundos, 3600)} h"
+      segundos < 7 * 86_400 -> "há #{div(segundos, 86_400)} d"
+      true -> Calendar.strftime(quando, "%d/%m/%Y")
+    end
+  end
 end

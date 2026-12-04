@@ -11,6 +11,7 @@ defmodule WormboxdWeb.Router do
     plug :protect_from_forgery
     plug :put_secure_browser_headers
     plug :fetch_current_scope_for_usuario
+    plug :contar_notificacoes
   end
 
   pipeline :api do
@@ -35,6 +36,10 @@ defmodule WormboxdWeb.Router do
     get "/pesquisa", PesquisaController, :index
 
     get "/amigos", AmizadeController, :index
+
+    get "/notificacoes", NotificacaoController, :index
+    get "/notificacoes/:id", NotificacaoController, :show
+    put "/notificacoes/lidas", NotificacaoController, :update
 
     scope "/usuarios/:usuario_id" do
       resources "/amizade", AmizadeController, singleton: true, only: [:create, :update, :delete]
@@ -90,5 +95,24 @@ defmodule WormboxdWeb.Router do
     get "/usuarios/log-in/:token", UsuarioSessionController, :confirm
     post "/usuarios/log-in", UsuarioSessionController, :create
     delete "/usuarios/log-out", UsuarioSessionController, :delete
+  end
+
+  # Coloca no current_scope quantas notificações não lidas o usuário tem e as
+  # 5 mais recentes, para o sino e o modal do header em qualquer tela.
+  # Sem login, não faz nada.
+  defp contar_notificacoes(conn, _opts) do
+    case conn.assigns.current_scope do
+      %{usuario: %{id: id}} = scope ->
+        scope = %{
+          scope
+          | notificacoes_nao_lidas: Wormboxd.Notificacoes.contar_nao_lidas(id),
+            notificacoes_recentes: Wormboxd.Notificacoes.listar(id, 5)
+        }
+
+        assign(conn, :current_scope, scope)
+
+      _ ->
+        conn
+    end
   end
 end
