@@ -106,8 +106,14 @@ defmodule WormboxdWeb.Layouts do
           placeholder="Pesquisar..."
           aria-label="Pesquisar"
           autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="busca-sugestoes"
         />
         <button type="submit" class="search-btn" aria-label="Buscar"><.icone_busca /></button>
+        <%!-- sugestões enquanto digita: o app.js preenche com GET /pesquisa/sugestoes --%>
+        <div id="busca-sugestoes" class="busca-painel" role="listbox" hidden data-sugestoes></div>
       </form>
 
       <div :if={@usuario} class="user">

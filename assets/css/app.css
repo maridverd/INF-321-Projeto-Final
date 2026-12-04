@@ -329,6 +329,87 @@ body {
 
 .search-btn:hover { background: #f5efe2; }
 
+/* ---------- Sugestões enquanto digita (painel embaixo da barra) ---------- */
+.search { position: relative; }
+
+.busca-painel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  max-height: min(440px, calc(100vh - 120px));
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(45, 32, 10, 0.22);
+  animation: pop-in 0.15s ease;
+}
+
+.busca-painel[hidden] { display: none; }
+
+.sugestoes {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+
+.sugestao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.12s;
+}
+
+/* .ativa = destacada pelas setas do teclado */
+.sugestao:hover,
+.sugestao.ativa { background: #fdf6e6; }
+
+.sugestao-capa {
+  width: 38px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e7dcc3; /* mesmo bege dos cards sem capa */
+}
+
+.sugestao-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.sugestao-titulo {
+  min-width: 0;
+  font: 600 14px/1.3 "Montserrat", sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* títulos longos: no máximo 2 linhas */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sugestoes-vazio {
+  padding: 16px 12px;
+  font: 400 14px "Roboto", sans-serif;
+  color: var(--muted);
+}
+
+.sugestoes-todos {
+  margin-top: 4px;
+  padding: 12px;
+  border-top: 1px solid #f1e6cc;
+  border-radius: 0 0 12px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pink);
+  text-decoration: none;
+}
+
+.sugestoes-todos:hover,
+.sugestoes-todos.ativa { color: var(--pink-dark); background: #fffaf0; }
+
 /* ==========  Responsividade — tablet: até 1024px · celular: até 640px  ========== */
 @media (max-width: 1024px) {
   .search input { font-size: 17px; }
@@ -342,6 +423,10 @@ body {
 
   /* 16px é o mínimo para o iPhone não dar zoom ao focar o campo */
   .search input { font-size: 16px; }
+
+  /* no celular a barra já ocupa a largura toda; o painel acompanha */
+  .busca-painel { max-height: 60vh; border-radius: 16px; }
+  .sugestao-capa { width: 34px; height: 50px; }
 }
 
 /* ===================== BackButton.css ===================== */

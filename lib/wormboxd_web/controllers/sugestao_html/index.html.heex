@@ -1,0 +1,20 @@
+<div class="sugestoes">
+  <a
+    :for={livro <- @livros}
+    href={~p"/livros/#{livro.id}"}
+    class="sugestao"
+    role="option"
+    data-sugestao
+  >
+    <span class="sugestao-capa">
+      <img :if={livro.capa} src={livro.capa} alt="" />
+    </span>
+    <span class="sugestao-titulo">{livro.titulo}</span>
+  </a>
+
+  <p :if={@livros == []} class="sugestoes-vazio">Nenhum livro encontrado para "{@q}".</p>
+
+  <a href={~p"/pesquisa?#{[q: @q]}"} class="sugestoes-todos" role="option" data-sugestao>
+    Ver todos os resultados para "{@q}"
+  </a>
+</div>

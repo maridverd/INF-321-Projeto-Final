@@ -34,6 +34,8 @@ defmodule WormboxdWeb.Router do
     get "/autores/:slug", AutorController, :show
     get "/perfil", PerfilController, :show
     get "/pesquisa", PesquisaController, :index
+    # painel de sugestões da barra de pesquisa (o app.js pede enquanto a pessoa digita)
+    get "/pesquisa/sugestoes", SugestaoController, :index
 
     get "/amigos", AmizadeController, :index
 

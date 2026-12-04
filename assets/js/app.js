@@ -195,12 +195,13 @@ const montarRecentes = () => {
 }
 montarRecentes()
 
-// ---------- Barra de pesquisa do Header (Header.jsx + SearchBar.jsx) ----------
-// Na tela Pesquisa, os resultados mudam enquanto a pessoa digita: o JS pede a
-// mesma página ao servidor (/pesquisa?q=...) e troca só o conteúdo de .pesquisa.
-// Sem JS, continua funcionando pelo Enter (o formulário faz GET /pesquisa).
+// ---------- Barra de pesquisa do Header ----------
+// Enquanto a pessoa digita, aparece embaixo da barra um painel com os livros mais
+// próximos (capa + título), sem sair da tela atual. Enter leva para /pesquisa com
+// todos os resultados. Sem JS, continua funcionando pelo Enter (GET /pesquisa).
 const formBusca = document.querySelector("form[data-busca]")
 const campoBusca = formBusca?.querySelector("input[name=q]")
+const painelBusca = formBusca?.querySelector("[data-sugestoes]")
 const naPesquisa = window.location.pathname === "/pesquisa"
 
 // URL da pesquisa com o texto digitado, mantendo o filtro de gênero (sem o modal)
@@ -214,60 +215,91 @@ const urlPesquisa = (texto) => {
   return query ? `/pesquisa?${query}` : "/pesquisa"
 }
 
-let esperaBusca
-let buscaEmAndamento
+if (formBusca && campoBusca && painelBusca) {
+  let espera
+  let pedidoEmAndamento
+  let ativa = -1 // sugestão destacada pelas setas (-1 = nenhuma)
 
-const atualizarPesquisa = async (texto) => {
-  const url = urlPesquisa(texto)
-  buscaEmAndamento?.abort() // a resposta de uma letra antiga não pode chegar depois da nova
-  buscaEmAndamento = new AbortController()
-  document.querySelector(".pesquisa")?.setAttribute("aria-busy", "true")
+  const itens = () => [...painelBusca.querySelectorAll("[data-sugestao]")]
 
-  try {
-    const resposta = await fetch(url, {signal: buscaEmAndamento.signal})
-    const html = await resposta.text()
-    const nova = new DOMParser().parseFromString(html, "text/html").querySelector(".pesquisa")
-    // Sem .pesquisa na resposta (ex.: a sessão expirou e veio a tela de login): navega de verdade
-    if (!resposta.ok || !nova) { window.location.href = url; return }
-
-    document.querySelector(".pesquisa").replaceWith(nova)
-    montarRecentes()
-    // Atualiza a URL sem criar uma entrada no histórico a cada letra (o replace do React)
-    window.history.replaceState(null, "", url)
-  } catch (erro) {
-    if (erro.name !== "AbortError") window.location.href = url
+  const abrir = () => {
+    painelBusca.hidden = false
+    campoBusca.setAttribute("aria-expanded", "true")
   }
-}
 
-if (formBusca && campoBusca) {
-  if (naPesquisa) {
-    campoBusca.addEventListener("input", () => {
-      clearTimeout(esperaBusca)
-      esperaBusca = setTimeout(() => atualizarPesquisa(campoBusca.value), 250)
-    })
+  const fechar = () => {
+    painelBusca.hidden = true
+    campoBusca.setAttribute("aria-expanded", "false")
+    ativa = -1
+  }
 
-    // Enter: busca na hora (sem recarregar) e guarda nas buscas recentes
-    formBusca.addEventListener("submit", (e) => {
-      e.preventDefault()
-      clearTimeout(esperaBusca)
-      salvarRecente(campoBusca.value)
-      atualizarPesquisa(campoBusca.value)
-    })
+  const destacar = (indice) => {
+    const lista = itens()
+    if (lista.length === 0) return
+    ativa = (indice + lista.length) % lista.length // dá a volta nas pontas
+    lista.forEach((item, i) => item.classList.toggle("ativa", i === ativa))
+    lista[ativa].scrollIntoView({block: "nearest"})
+  }
 
-    // Chegou na Pesquisa: cursor no fim do campo, pronto para digitar (se o modal não estiver aberto)
-    if (!overlay) {
-      campoBusca.focus()
-      campoBusca.setSelectionRange(campoBusca.value.length, campoBusca.value.length)
+  const buscarSugestoes = async () => {
+    const texto = campoBusca.value.trim()
+    if (!texto) { fechar(); return }
+
+    pedidoEmAndamento?.abort() // a resposta de uma letra antiga não pode chegar depois da nova
+    pedidoEmAndamento = new AbortController()
+
+    try {
+      const resposta = await fetch(`/pesquisa/sugestoes?${new URLSearchParams({q: texto})}`, {
+        signal: pedidoEmAndamento.signal,
+      })
+      // sessão expirada vira redirect para o login: não mostra nada
+      if (!resposta.ok || resposta.redirected) { fechar(); return }
+      painelBusca.innerHTML = await resposta.text()
+      ativa = -1
+      abrir()
+    } catch (erro) {
+      if (erro.name !== "AbortError") fechar()
     }
-  } else {
-    // Nas outras telas, clicar na barra ou começar a digitar leva para a Pesquisa (o onAbrir do React)
-    campoBusca.addEventListener("click", () => { window.location.href = "/pesquisa" })
-    campoBusca.addEventListener("input", () => { window.location.href = urlPesquisa(campoBusca.value) })
+  }
 
-    formBusca.addEventListener("submit", (e) => {
-      if (!campoBusca.value.trim()) { e.preventDefault(); return }
-      salvarRecente(campoBusca.value)
-    })
+  // espera 200ms depois da última letra para não pedir a cada tecla
+  campoBusca.addEventListener("input", () => {
+    clearTimeout(espera)
+    espera = setTimeout(buscarSugestoes, 200)
+  })
+
+  // voltar ao campo com texto reabre as sugestões
+  campoBusca.addEventListener("focus", () => {
+    if (campoBusca.value.trim() && painelBusca.innerHTML) abrir()
+  })
+
+  campoBusca.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (painelBusca.hidden) buscarSugestoes(); else destacar(ativa + 1) }
+    else if (e.key === "ArrowUp") { e.preventDefault(); destacar(ativa - 1) }
+    else if (e.key === "Escape") { fechar() }
+  })
+
+  // Enter: com uma sugestão destacada, abre ela; senão, vai para a Pesquisa completa
+  formBusca.addEventListener("submit", (e) => {
+    e.preventDefault()
+    const destacada = !painelBusca.hidden && itens()[ativa]
+    if (destacada) { window.location.href = destacada.href; return }
+
+    const texto = campoBusca.value
+    if (!texto.trim() && !naPesquisa) return
+    salvarRecente(texto)
+    window.location.href = urlPesquisa(texto)
+  })
+
+  // clicar fora da barra fecha o painel
+  document.addEventListener("click", (e) => {
+    if (!formBusca.contains(e.target)) fechar()
+  })
+
+  // Na Pesquisa: cursor no fim do campo, pronto para digitar (se o modal não estiver aberto)
+  if (naPesquisa && !overlay) {
+    campoBusca.focus()
+    campoBusca.setSelectionRange(campoBusca.value.length, campoBusca.value.length)
   }
 }
 

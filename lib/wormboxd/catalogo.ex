@@ -222,6 +222,37 @@ defmodule Wormboxd.Catalogo do
   def list_generos, do: Genero |> order_by(:id) |> Repo.all()
 
   @doc """
+  Sugestões da barra de pesquisa (enquanto a pessoa digita): até `limite` livros
+  cujo título ou autor contém `termo`. Os mais próximos vêm primeiro: título que
+  começa com o termo, depois título que contém, depois só o autor.
+  Termo vazio = lista vazia.
+  """
+  def sugerir_livros(termo, limite \\ 6) do
+    termo = String.trim(termo || "")
+
+    if termo == "" do
+      []
+    else
+      # % e _ digitados pela pessoa viram texto normal, não curingas do LIKE
+      escapado = String.replace(termo, ~r/[%_\\]/, "\\\\\\0")
+      contem = "%" <> escapado <> "%"
+      comeca = escapado <> "%"
+
+      from(l in Livro,
+        join: a in assoc(l, :autor),
+        where: ilike(l.titulo, ^contem) or ilike(a.nome, ^contem),
+        order_by: [
+          desc: fragment("? ILIKE ?", l.titulo, ^comeca),
+          desc: fragment("? ILIKE ?", l.titulo, ^contem),
+          asc: l.titulo
+        ],
+        limit: ^limite
+      )
+      |> Repo.all()
+    end
+  end
+
+  @doc """
   Pesquisa: título ou nome do autor contendo `termo` (sem diferenciar maiúsculas),
   opcionalmente só de um gênero. Termo vazio + gênero = todos os livros do gênero.
   """
