@@ -34,6 +34,12 @@ defmodule WormboxdWeb.Router do
     get "/perfil", PerfilController, :show
     get "/pesquisa", PesquisaController, :index
 
+    get "/amigos", AmizadeController, :index
+
+    scope "/usuarios/:usuario_id" do
+      resources "/amizade", AmizadeController, singleton: true, only: [:create, :update, :delete]
+    end
+
     get "/configuracoes", ConfiguracoesController, :edit
     put "/configuracoes", ConfiguracoesController, :update
   end

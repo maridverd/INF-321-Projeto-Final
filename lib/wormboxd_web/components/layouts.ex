@@ -14,7 +14,7 @@ defmodule WormboxdWeb.Layouts do
 
   attr :pagina, :atom,
     default: nil,
-    doc: ":inicio, :perfil ou :configuracoes — marca o item ativo da sidebar"
+    doc: ":inicio, :perfil, :amigos ou :configuracoes — marca o item ativo da sidebar"
 
   attr :busca, :string,
     default: "",
@@ -59,10 +59,14 @@ defmodule WormboxdWeb.Layouts do
       >
         <.icone_perfil />
       </.link>
-      <%!-- Amigos ainda não tem tela, então fica sem rota por enquanto --%>
-      <button type="button" class="sidebar-btn" aria-label="Amigos" title="Amigos (em breve)">
+      <.link
+        href={~p"/amigos"}
+        class={["sidebar-btn", @pagina == :amigos && "active"]}
+        aria-label="Amigos"
+        title="Amigos"
+      >
         <.icone_amigos />
-      </button>
+      </.link>
       <.link
         href={~p"/configuracoes"}
         class={["sidebar-btn", @pagina == :configuracoes && "active"]}

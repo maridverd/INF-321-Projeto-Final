@@ -325,4 +325,18 @@ defmodule Wormboxd.Contas do
     |> Usuario.perfil_changeset(attrs)
     |> Repo.update()
   end
+
+  @doc "Busca usuários pelo nome ou username (sem diferenciar maiúsculas), sem incluir `excluir_id`."
+  def buscar_usuarios(termo, excluir_id) do
+    termo = String.trim(termo || "")
+    padrao = "%" <> String.replace(termo, ~r/[%_\\]/, "\\\\\\0") <> "%"
+
+    from(u in Usuario,
+      where: u.id != ^excluir_id,
+      where: ilike(u.nome, ^padrao) or ilike(u.username, ^padrao),
+      order_by: u.nome,
+      limit: 20
+    )
+    |> Repo.all()
+  end
 end

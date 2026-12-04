@@ -2250,3 +2250,217 @@ a.genre-chip { color: inherit; }
 /* O atraso evita piscar quando a resposta é rápida */
 .pesquisa { transition: opacity 0.2s ease 0.15s; }
 .pesquisa[aria-busy="true"] { opacity: 0.6; }
+
+/* ===================== Amigos (/amigos) ===================== */
+
+.amigos {
+  max-width: 980px;
+  padding: 16px 20px 40px 0;
+}
+
+.amigos-titulo {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+/* Botão menor, para as ações dentro das listas */
+.btn-sm {
+  height: 34px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+/* ---------- Caixa "Adicionar amigos" ---------- */
+.amigos-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 28px 32px;
+  margin-bottom: 36px;
+}
+
+.amigos-card-header h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.amigos-card-header p {
+  margin-top: 4px;
+  font: 400 14px "Roboto", sans-serif;
+  color: var(--muted);
+}
+
+.amigos-busca {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.amigos-busca-campo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--muted);
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.amigos-busca-campo:focus-within {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px var(--pink-light);
+}
+
+.amigos-busca-icone { display: flex; }
+.amigos-busca-icone svg { width: 18px; height: 18px; }
+
+.amigos-busca-campo input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: 400 15px "Roboto", sans-serif;
+  color: var(--text);
+}
+
+.amigos-busca .btn { height: 44px; }
+
+.amigos-vazio { margin-top: 18px; }
+
+/* Resultados da busca: lista dentro da caixa, separados por linha */
+.amigos-lista {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.amigos-lista .pessoa {
+  padding: 14px 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.amigos-lista .pessoa + .pessoa { border-top: 1px solid #f1e6cc; }
+
+/* ---------- Pessoa (foto + nome + botões) ---------- */
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.pessoa-foto {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #ddd;
+}
+
+.pessoa-info { flex: 1; min-width: 0; }
+
+.pessoa-nome {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pessoa-username {
+  margin-top: 2px;
+  font: 400 13px "Roboto", sans-serif;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pessoa-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- Pedidos e amigos: grade de cartões ---------- */
+.amigos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.amigos-contador {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+}
+
+.amigos-tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f6e3bd;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.amigos-tag-ok {
+  background: var(--pink-light);
+  color: var(--pink-dark);
+}
+
+/* ==========  Responsividade — tablet: até 1024px · celular: até 640px  ========== */
+@media (max-width: 1024px) {
+  .amigos { padding-right: 16px; }
+  .amigos-card { padding: 24px; }
+}
+
+@media (max-width: 640px) {
+  .amigos { padding-top: 4px; }
+  .amigos-titulo { font-size: 20px; margin-bottom: 14px; }
+
+  .amigos-card {
+    padding: 20px 18px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+  }
+
+  /* campo em cima, botão "Buscar" na largura toda embaixo */
+  .amigos-busca { flex-direction: column; gap: 10px; }
+  .amigos-busca .btn { width: 100%; }
+
+  .amigos-grade { grid-template-columns: 1fr; gap: 10px; }
+
+  /* foto + nome numa linha, botões ocupando a linha de baixo */
+  .pessoa { flex-wrap: wrap; }
+  .pessoa-foto { width: 44px; height: 44px; }
+
+  .pessoa-acoes {
+    width: 100%;
+    padding-left: 58px; /* alinha os botões com o nome, não com a foto */
+  }
+
+  .pessoa-acoes form { flex: 1; }
+  .pessoa-acoes .btn { width: 100%; }
+}

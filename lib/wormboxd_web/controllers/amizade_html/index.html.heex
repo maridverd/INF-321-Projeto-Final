@@ -1,0 +1,98 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} pagina={:amigos}>
+  <div class="amigos">
+    <h1 class="amigos-titulo">Amigos</h1>
+
+    <%!-- ---------- Adicionar amigos (busca de usuários) ---------- --%>
+    <section class="amigos-card">
+      <div class="amigos-card-header">
+        <h2>Adicionar amigos</h2>
+        <p>Procure pelo nome ou pelo @username de quem você quer adicionar.</p>
+      </div>
+
+      <form class="amigos-busca" action={~p"/amigos"} method="get" role="search">
+        <label class="amigos-busca-campo">
+          <span class="amigos-busca-icone"><.icone_busca /></span>
+          <input
+            type="search"
+            name="q"
+            value={@q}
+            placeholder="Ex.: Ana ou @anabeatriz"
+            autocomplete="off"
+            aria-label="Buscar usuários"
+          />
+        </label>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+      </form>
+
+      <p :if={@q != "" and @resultados == []} class="profile-empty amigos-vazio">
+        Ninguém encontrado para "{@q}".
+      </p>
+
+      <div :if={@resultados != []} class="amigos-lista">
+        <.pessoa :for={u <- @resultados} usuario={u}>
+          <%= case Map.get(@status, u.id) do %>
+            <% nil -> %>
+              <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="post">
+                <input type="hidden" name="q" value={@q} />
+                <button class="btn btn-primary btn-sm">Adicionar</button>
+              </.form>
+            <% :enviado -> %>
+              <span class="amigos-tag">Pedido enviado</span>
+              <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="delete">
+                <input type="hidden" name="q" value={@q} />
+                <button class="btn btn-ghost btn-sm">Cancelar</button>
+              </.form>
+            <% :recebido -> %>
+              <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="put">
+                <input type="hidden" name="q" value={@q} />
+                <button class="btn btn-soft btn-sm">Aceitar pedido</button>
+              </.form>
+            <% :amigos -> %>
+              <span class="amigos-tag amigos-tag-ok">Amigos</span>
+          <% end %>
+        </.pessoa>
+      </div>
+    </section>
+
+    <%!-- ---------- Pedidos recebidos ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header">
+        <h2>Pedidos de amizade</h2>
+        <span :if={@pedidos != []} class="amigos-contador">{length(@pedidos)}</span>
+      </div>
+
+      <p :if={@pedidos == []} class="profile-empty">Nenhum pedido no momento.</p>
+
+      <div :if={@pedidos != []} class="amigos-grade">
+        <.pessoa :for={p <- @pedidos} usuario={p.solicitante}>
+          <.form for={%{}} action={~p"/usuarios/#{p.solicitante_id}/amizade"} method="put">
+            <button class="btn btn-primary btn-sm">Aceitar</button>
+          </.form>
+          <.form for={%{}} action={~p"/usuarios/#{p.solicitante_id}/amizade"} method="delete">
+            <button class="btn btn-ghost btn-sm">Recusar</button>
+          </.form>
+        </.pessoa>
+      </div>
+    </section>
+
+    <%!-- ---------- Amigos ---------- --%>
+    <section class="shelf">
+      <div class="shelf-header">
+        <h2>Seus amigos</h2>
+        <span :if={@amigos != []} class="amigos-contador">{length(@amigos)}</span>
+      </div>
+
+      <p :if={@amigos == []} class="profile-empty">
+        Você ainda não tem amigos por aqui. Use a busca acima para encontrar alguém.
+      </p>
+
+      <div :if={@amigos != []} class="amigos-grade">
+        <.pessoa :for={amigo <- @amigos} usuario={amigo}>
+          <.form for={%{}} action={~p"/usuarios/#{amigo.id}/amizade"} method="delete">
+            <button class="btn btn-ghost btn-sm">Desfazer amizade</button>
+          </.form>
+        </.pessoa>
+      </div>
+    </section>
+  </div>
+</Layouts.app>
