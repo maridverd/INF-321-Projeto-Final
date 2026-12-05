@@ -8,7 +8,9 @@
     <meta
       :if={assigns[:current_scope] && @current_scope.usuario}
       name="usuario-socket"
-      content={Phoenix.Token.sign(WormboxdWeb.Endpoint, "usuario socket", @current_scope.usuario.id)}
+      content={
+        Phoenix.Token.sign(WormboxdWeb.Endpoint, "usuario socket", @current_scope.usuario.id)
+      }
       data-usuario-id={@current_scope.usuario.id}
     />
     <.live_title default="wormboxd" suffix=" · wormboxd" phx-no-format>{assigns[:page_title]}</.live_title>

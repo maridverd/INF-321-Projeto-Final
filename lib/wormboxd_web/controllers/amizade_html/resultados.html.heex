@@ -1,0 +1,34 @@
+<%!--
+  Lista de usuários encontrados na busca da tela /amigos.
+  Fica num template separado porque é usada em dois lugares:
+  - dentro do index.html.heex, quando a página inteira é renderizada;
+  - sozinha, pela ação :sugestoes, que o app.js pede enquanto a pessoa digita.
+--%>
+<p :if={@q != "" and @resultados == []} class="profile-empty amigos-vazio">
+  Ninguém encontrado para "{@q}".
+</p>
+
+<div :if={@resultados != []} class="amigos-lista">
+  <.pessoa :for={u <- @resultados} usuario={u}>
+    <%= case Map.get(@status, u.id) do %>
+      <% nil -> %>
+        <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="post">
+          <input type="hidden" name="q" value={@q} />
+          <button class="btn btn-primary btn-sm">Adicionar</button>
+        </.form>
+      <% :enviado -> %>
+        <span class="amigos-tag">Pedido enviado</span>
+        <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="delete">
+          <input type="hidden" name="q" value={@q} />
+          <button class="btn btn-ghost btn-sm">Cancelar</button>
+        </.form>
+      <% :recebido -> %>
+        <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="put">
+          <input type="hidden" name="q" value={@q} />
+          <button class="btn btn-soft btn-sm">Aceitar pedido</button>
+        </.form>
+      <% :amigos -> %>
+        <span class="amigos-tag amigos-tag-ok">Amigos</span>
+    <% end %>
+  </.pessoa>
+</div>

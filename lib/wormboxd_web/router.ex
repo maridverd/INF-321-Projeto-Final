@@ -38,6 +38,7 @@ defmodule WormboxdWeb.Router do
     get "/pesquisa/sugestoes", SugestaoController, :index
 
     get "/amigos", AmizadeController, :index
+    get "/amigos/sugestoes", AmizadeController, :sugestoes
 
     get "/notificacoes", NotificacaoController, :index
     get "/notificacoes/:id", NotificacaoController, :show

@@ -106,9 +106,9 @@ defmodule Wormboxd.Notificacoes do
     resultado
   end
 
-
   def get_notificacao!(usuario_id, id) do
     Repo.get_by!(Notificacao, id: id, usuario_id: usuario_id)
   end
+
   defp agora, do: DateTime.utc_now() |> DateTime.truncate(:second)
 end

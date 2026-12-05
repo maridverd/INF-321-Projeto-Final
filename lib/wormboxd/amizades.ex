@@ -22,6 +22,7 @@ defmodule Wormboxd.Amizades do
         Notificacoes.criar(destinatario_id, solicitante_id, :pedido_amizade)
         Atualizacoes.avisar([solicitante_id, destinatario_id], :amizades)
         {:ok, amizade}
+
       {:error, changeset} ->
         {:error, changeset}
     end
@@ -30,7 +31,6 @@ defmodule Wormboxd.Amizades do
   def delete_amizade(%Amizade{} = amizade) do
     Repo.delete(amizade)
   end
-
 
   def pedidos_recebidos(usuario_id) do
     from(a in Amizade,
@@ -43,7 +43,9 @@ defmodule Wormboxd.Amizades do
 
   def listar_amigos(usuario_id) do
     from(a in Amizade,
-      where: a.status == :aceita and (a.solicitante_id == ^usuario_id or a.destinatario_id == ^usuario_id),
+      where:
+        a.status == :aceita and
+          (a.solicitante_id == ^usuario_id or a.destinatario_id == ^usuario_id),
       preload: [:solicitante, :destinatario]
     )
     |> Repo.all()
@@ -54,21 +56,26 @@ defmodule Wormboxd.Amizades do
 
   def aceitar(usuario_id, solicitante_id) do
     case Repo.get_by(Amizade,
-      solicitante_id: solicitante_id,
-      destinatario_id: usuario_id,
-      status: :pendente
-    ) do
-      nil -> {:error, :nao_encontrado}
-      amizade -> amizade |> Ecto.Changeset.change(status: :aceita) |> Repo.update()
-      |> case do
-        {:ok, amizade} ->
-          Notificacoes.criar(solicitante_id, usuario_id, :amizade_aceita)
-          Atualizacoes.avisar([solicitante_id, usuario_id], :amizades)
-          {:ok, amizade}
+           solicitante_id: solicitante_id,
+           destinatario_id: usuario_id,
+           status: :pendente
+         ) do
+      nil ->
+        {:error, :nao_encontrado}
 
-        error ->
-          error
-      end
+      amizade ->
+        amizade
+        |> Ecto.Changeset.change(status: :aceita)
+        |> Repo.update()
+        |> case do
+          {:ok, amizade} ->
+            Notificacoes.criar(solicitante_id, usuario_id, :amizade_aceita)
+            Atualizacoes.avisar([solicitante_id, usuario_id], :amizades)
+            {:ok, amizade}
+
+          error ->
+            error
+        end
     end
   end
 

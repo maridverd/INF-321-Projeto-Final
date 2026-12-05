@@ -26,34 +26,7 @@
 
       <%!-- só os resultados são atualizados em tempo real (o campo de busca não, para não apagar o que a pessoa está digitando) --%>
       <div id="amigos-resultados" data-atualiza="amizades">
-        <p :if={@q != "" and @resultados == []} class="profile-empty amigos-vazio">
-          Ninguém encontrado para "{@q}".
-        </p>
-
-        <div :if={@resultados != []} class="amigos-lista">
-          <.pessoa :for={u <- @resultados} usuario={u}>
-            <%= case Map.get(@status, u.id) do %>
-              <% nil -> %>
-                <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="post">
-                  <input type="hidden" name="q" value={@q} />
-                  <button class="btn btn-primary btn-sm">Adicionar</button>
-                </.form>
-              <% :enviado -> %>
-                <span class="amigos-tag">Pedido enviado</span>
-                <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="delete">
-                  <input type="hidden" name="q" value={@q} />
-                  <button class="btn btn-ghost btn-sm">Cancelar</button>
-                </.form>
-              <% :recebido -> %>
-                <.form for={%{}} action={~p"/usuarios/#{u.id}/amizade"} method="put">
-                  <input type="hidden" name="q" value={@q} />
-                  <button class="btn btn-soft btn-sm">Aceitar pedido</button>
-                </.form>
-              <% :amigos -> %>
-                <span class="amigos-tag amigos-tag-ok">Amigos</span>
-            <% end %>
-          </.pessoa>
-        </div>
+        <.resultados q={@q} resultados={@resultados} status={@status} />
       </div>
     </section>
 

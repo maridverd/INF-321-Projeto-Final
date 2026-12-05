@@ -303,6 +303,51 @@ if (formBusca && campoBusca && painelBusca) {
   }
 }
 
+const formAmigos = document.querySelector("form.amigos-busca")
+const campoAmigos = formAmigos?.querySelector("input[name=q]")
+const resultadosAmigos = document.getElementById("amigos-resultados")
+
+if (formAmigos && campoAmigos && resultadosAmigos) {
+  let esperaAmigos
+  let pedidoAmigos
+
+  const buscarUsuarios = async () => {
+    const texto = campoAmigos.value.trim()
+
+    pedidoAmigos?.abort() // a resposta de uma letra antiga não pode chegar depois da nova
+    pedidoAmigos = new AbortController()
+
+    try {
+      const resposta = await fetch(`/amigos/sugestoes?${new URLSearchParams({q: texto})}`, {
+        signal: pedidoAmigos.signal,
+      })
+      // sessão expirada vira redirect para o login: deixa a tela como está
+      if (!resposta.ok || resposta.redirected) return
+      resultadosAmigos.innerHTML = await resposta.text()
+
+      // deixa a URL igual à busca: F5, voltar e as atualizações em tempo real
+      // (data-atualiza="amizades") continuam mostrando os mesmos resultados
+      const busca = texto ? `/amigos?${new URLSearchParams({q: texto})}` : "/amigos"
+      history.replaceState(null, "", busca)
+    } catch (erro) {
+      // AbortError é esperado: a letra seguinte cancelou esta busca
+    }
+  }
+
+  // espera 250ms depois da última letra para não pedir a cada tecla
+  campoAmigos.addEventListener("input", () => {
+    clearTimeout(esperaAmigos)
+    esperaAmigos = setTimeout(buscarUsuarios, 250)
+  })
+
+  // Enter busca na hora, sem recarregar a página
+  formAmigos.addEventListener("submit", (e) => {
+    e.preventDefault()
+    clearTimeout(esperaAmigos)
+    buscarUsuarios()
+  })
+}
+
 // ---------- Login e Cadastro ----------
 // Mostrar/esconder a senha (o olho do Input.Password do antd)
 document.querySelectorAll("[data-mostrar-senha]").forEach((botao) => {
