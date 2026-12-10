@@ -28,6 +28,7 @@ defmodule WormboxdWeb.Router do
     get "/prateleiras/recomendados", PrateleiraController, :recomendados
     get "/livros/:id", LivroController, :show
     post "/livros/:id/avaliacao", AvaliacaoController, :salvar
+    put "/livros/:id/avaliacao", AvaliacaoController, :salvar
     post "/livros/:id/estante", EstanteController, :salvar
     delete "/livros/:id/estante", EstanteController, :remover
     put "/livros/:id/progresso", EstanteController, :progresso
