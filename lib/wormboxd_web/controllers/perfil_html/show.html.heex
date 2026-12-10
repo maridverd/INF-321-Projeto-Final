@@ -1,5 +1,12 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} pagina={:perfil}>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  pagina={if @proprio, do: :perfil, else: :amigos}
+>
   <div class="profile">
+    <%!-- No perfil de outra pessoa, "Voltar" leva para Amigos (de onde ela foi aberta) --%>
+    <.link :if={!@proprio} href={~p"/amigos"} class="back-btn"><.icone_voltar /> Voltar</.link>
+
     <%!-- ---------- Informações do perfil ---------- --%>
     <section class="profile-card">
       <div class="profile-photo">
@@ -12,12 +19,45 @@
             <h1 class="profile-name">{@usuario.nome}</h1>
             <p class="profile-username">@{@usuario.username}</p>
           </div>
-          <.link href={~p"/configuracoes"} class="btn btn-soft">Editar perfil</.link>
+          <.link :if={@proprio} href={~p"/configuracoes"} class="btn btn-soft">Editar perfil</.link>
+
+          <%!-- Botão de amizade no perfil de outra pessoa. data-atualiza: se a
+               outra pessoa aceitar ou desfizer, o botão muda em tempo real --%>
+          <div
+            :if={!@proprio}
+            id="perfil-amizade"
+            class="pessoa-acoes"
+            data-atualiza="amizades"
+          >
+            <%= case @amizade do %>
+              <% nil -> %>
+                <.form for={%{}} action={~p"/usuarios/#{@usuario.id}/amizade"} method="post">
+                  <input type="hidden" name="voltar" value={@caminho} />
+                  <button class="btn btn-primary">Adicionar</button>
+                </.form>
+              <% :enviado -> %>
+                <span class="amigos-tag">Pedido enviado</span>
+                <.form for={%{}} action={~p"/usuarios/#{@usuario.id}/amizade"} method="delete">
+                  <input type="hidden" name="voltar" value={@caminho} />
+                  <button class="btn btn-ghost">Cancelar</button>
+                </.form>
+              <% :recebido -> %>
+                <.form for={%{}} action={~p"/usuarios/#{@usuario.id}/amizade"} method="put">
+                  <input type="hidden" name="voltar" value={@caminho} />
+                  <button class="btn btn-soft">Aceitar pedido</button>
+                </.form>
+              <% :amigos -> %>
+                <span class="amigos-tag amigos-tag-ok">Amigos</span>
+            <% end %>
+          </div>
         </div>
 
         <p :if={@usuario.bio} class="profile-bio">{@usuario.bio}</p>
-        <p :if={!@usuario.bio} class="profile-bio profile-bio-empty">
+        <p :if={!@usuario.bio && @proprio} class="profile-bio profile-bio-empty">
           Adicione uma bio em Editar perfil para contar o que você gosta de ler.
+        </p>
+        <p :if={!@usuario.bio && !@proprio} class="profile-bio profile-bio-empty">
+          {@usuario.nome} ainda não escreveu uma bio.
         </p>
 
         <dl class="profile-stats">
@@ -58,7 +98,9 @@
               </div>
             </div>
           </.link>
+          <%!-- só quem está lendo atualiza o próprio progresso --%>
           <.form
+            :if={@proprio}
             for={%{}}
             action={~p"/livros/#{item.livro.id}/progresso"}
             method="put"
@@ -78,7 +120,11 @@
           </.form>
         </div>
       </div>
-      <p :if={@lendo == []} class="profile-empty">Você não está lendo nenhum livro no momento.</p>
+      <p :if={@lendo == []} class="profile-empty">
+        {if @proprio,
+          do: "Você não está lendo nenhum livro no momento.",
+          else: "#{@usuario.nome} não está lendo nenhum livro no momento."}
+      </p>
     </section>
 
     <%!-- ---------- Livros lidos ---------- --%>
@@ -86,13 +132,17 @@
       titulo="Livros lidos"
       livros={@lidos}
       href={&modal_href(@caminho, &1)}
-      vazio="Avalie um livro e ele aparece aqui como lido."
+      vazio={
+        if @proprio,
+          do: "Avalie um livro e ele aparece aqui como lido.",
+          else: "Nenhum livro lido ainda."
+      }
     />
 
     <%!-- ---------- Avaliações ---------- --%>
     <section class="shelf">
       <div class="shelf-header">
-        <h2>Minhas avaliações</h2>
+        <h2>{if @proprio, do: "Minhas avaliações", else: "Avaliações"}</h2>
       </div>
       <ul :if={@avaliacoes != []} class="avaliacao-lista">
         <li :for={a <- @avaliacoes}>
@@ -116,7 +166,9 @@
         </li>
       </ul>
       <p :if={@avaliacoes == []} class="profile-empty">
-        Abra um livro na Início e deixe sua nota e resenha.
+        {if @proprio,
+          do: "Abra um livro na Início e deixe sua nota e resenha.",
+          else: "#{@usuario.nome} ainda não avaliou nenhum livro."}
       </p>
     </section>
 
@@ -125,7 +177,11 @@
       titulo="Quero ler"
       livros={@quero_ler}
       href={&modal_href(@caminho, &1)}
-      vazio="Os livros que você salvar para ler depois aparecem aqui."
+      vazio={
+        if @proprio,
+          do: "Os livros que você salvar para ler depois aparecem aqui.",
+          else: "Nenhum livro na lista de quero ler."
+      }
     />
 
     <.book_modal :if={@modal} {@modal} />

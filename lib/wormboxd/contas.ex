@@ -60,6 +60,14 @@ defmodule Wormboxd.Contas do
   """
   def get_usuario!(id), do: Repo.get!(Usuario, id)
 
+  @doc """
+  O usuário com esse @username, ou nil. O username é sempre gravado em
+  minúsculas, então "/perfil/AnaBeatriz" também encontra "anabeatriz".
+  """
+  def get_usuario_by_username(username) when is_binary(username) do
+    Repo.get_by(Usuario, username: String.downcase(username))
+  end
+
   ## Usuario registration
 
   @doc """

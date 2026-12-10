@@ -2790,3 +2790,25 @@ a.genre-chip { color: inherit; }
   .notificacoes-card .notif-foto { width: 42px; height: 42px; }
 }
 
+/* ---------- Perfil de outra pessoa (/perfil/:username) ---------- */
+/* Foto + nome na tela de Amigos viram um link para o perfil */
+.pessoa-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.pessoa-link:hover .pessoa-nome { text-decoration: underline; }
+.pessoa-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* Botão de amizade no lugar do "Editar perfil" */
+.profile-top .pessoa-acoes { flex-wrap: wrap; justify-content: flex-end; }
+
+@media (max-width: 640px) {
+  .profile-top .pessoa-acoes { justify-content: center; }
+}
+

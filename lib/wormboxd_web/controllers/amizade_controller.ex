@@ -67,12 +67,20 @@ defmodule WormboxdWeb.AmizadeController do
     voltar(conn, params, :info, "Amizade removida.")
   end
 
-  # Volta para /amigos mantendo a busca, se o formulário mandou o "q"
+  # Para onde voltar depois do botão:
+  # - "voltar" (o botão do perfil da pessoa manda a URL do perfil), só se for do próprio site;
+  # - senão /amigos, mantendo a busca se o formulário mandou o "q".
   defp voltar(conn, params, tipo, mensagem) do
     destino =
-      case params["q"] do
-        q when is_binary(q) and q != "" -> ~p"/amigos?#{[q: q]}"
-        _ -> ~p"/amigos"
+      case params do
+        %{"voltar" => caminho} ->
+          WormboxdWeb.ModalLivro.destino_seguro(caminho, ~p"/amigos")
+
+        %{"q" => q} when is_binary(q) and q != "" ->
+          ~p"/amigos?#{[q: q]}"
+
+        _ ->
+          ~p"/amigos"
       end
 
     conn

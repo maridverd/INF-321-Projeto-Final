@@ -33,6 +33,8 @@ defmodule WormboxdWeb.Router do
     put "/livros/:id/progresso", EstanteController, :progresso
     get "/autores/:slug", AutorController, :show
     get "/perfil", PerfilController, :show
+    # perfil de outra pessoa (só leitura), aberto pela tela de Amigos
+    get "/perfil/:username", PerfilController, :outro
     get "/pesquisa", PesquisaController, :index
     # painel de sugestões da barra de pesquisa (o app.js pede enquanto a pessoa digita)
     get "/pesquisa/sugestoes", SugestaoController, :index
