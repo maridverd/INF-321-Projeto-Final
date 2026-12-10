@@ -137,8 +137,11 @@ defmodule Wormboxd.Contas.Usuario do
     |> validate_required([:password])
     |> validate_length(:password,
       min: 12,
-      max: 72,
       message: "A senha precisa ter pelo menos 12 caracteres."
+    )
+    |> validate_length(:password,
+      max: 72,
+      message: "A senha pode ter no máximo 72 caracteres."
     )
     # Examples of additional password validation:
     # |> validate_format(:password, ~r/[a-z]/, message: "at least one lower case character")

@@ -20,12 +20,32 @@ defmodule Wormboxd.AvaliacoesTest do
       assert Avaliacoes.get_avaliacao!(avaliacao.id) == avaliacao
     end
 
-    test "create_avaliacao/1 with valid data creates a avaliacao" do
-      valid_attrs = %{nota: 120.5, resenha: "some resenha"}
+    # O app não usa create_avaliacao/1: quem salva é salvar_avaliacao/3, que
+    # recebe o usuário e o livro (as colunas não passam pelo changeset).
+    test "salvar_avaliacao/3 salva nota e resenha" do
+      usuario = Wormboxd.ContasFixtures.usuario_fixture()
+      livro = Wormboxd.CatalogoFixtures.livro_fixture()
 
-      assert {:ok, %Avaliacao{} = avaliacao} = Avaliacoes.create_avaliacao(valid_attrs)
-      assert avaliacao.nota == 120.5
+      assert {:ok, %Avaliacao{} = avaliacao} =
+               Avaliacoes.salvar_avaliacao(usuario.id, livro.id, %{
+                 nota: 4.5,
+                 resenha: "some resenha"
+               })
+
+      assert avaliacao.nota == 4.5
       assert avaliacao.resenha == "some resenha"
+      assert avaliacao.usuario_id == usuario.id
+      assert avaliacao.livro_id == livro.id
+    end
+
+    test "salvar_avaliacao/3 recusa nota fora da escala de 0,5 a 5" do
+      usuario = Wormboxd.ContasFixtures.usuario_fixture()
+      livro = Wormboxd.CatalogoFixtures.livro_fixture()
+
+      assert {:error, changeset} =
+               Avaliacoes.salvar_avaliacao(usuario.id, livro.id, %{nota: 120.5})
+
+      assert "A nota vai de 0,5 a 5, de meia em meia." in errors_on(changeset).nota
     end
 
     test "create_avaliacao/1 with invalid data returns error changeset" do
@@ -34,12 +54,12 @@ defmodule Wormboxd.AvaliacoesTest do
 
     test "update_avaliacao/2 with valid data updates the avaliacao" do
       avaliacao = avaliacao_fixture()
-      update_attrs = %{nota: 456.7, resenha: "some updated resenha"}
+      update_attrs = %{nota: 3.0, resenha: "some updated resenha"}
 
       assert {:ok, %Avaliacao{} = avaliacao} =
                Avaliacoes.update_avaliacao(avaliacao, update_attrs)
 
-      assert avaliacao.nota == 456.7
+      assert avaliacao.nota == 3.0
       assert avaliacao.resenha == "some updated resenha"
     end
 

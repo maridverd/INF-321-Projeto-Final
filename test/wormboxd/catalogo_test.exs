@@ -32,7 +32,7 @@ defmodule Wormboxd.CatalogoTest do
     test "create_autor/1 with valid data creates a autor" do
       valid_attrs = %{
         local: "some local",
-        slug: "some slug",
+        slug: "some-slug",
         nome: "some nome",
         foto: "some foto",
         ocupacao: "some ocupacao",
@@ -43,7 +43,7 @@ defmodule Wormboxd.CatalogoTest do
 
       assert {:ok, %Autor{} = autor} = Catalogo.create_autor(valid_attrs)
       assert autor.local == "some local"
-      assert autor.slug == "some slug"
+      assert autor.slug == "some-slug"
       assert autor.nome == "some nome"
       assert autor.foto == "some foto"
       assert autor.ocupacao == "some ocupacao"
@@ -61,7 +61,7 @@ defmodule Wormboxd.CatalogoTest do
 
       update_attrs = %{
         local: "some updated local",
-        slug: "some updated slug",
+        slug: "some-updated-slug",
         nome: "some updated nome",
         foto: "some updated foto",
         ocupacao: "some updated ocupacao",
@@ -72,7 +72,7 @@ defmodule Wormboxd.CatalogoTest do
 
       assert {:ok, %Autor{} = autor} = Catalogo.update_autor(autor, update_attrs)
       assert autor.local == "some updated local"
-      assert autor.slug == "some updated slug"
+      assert autor.slug == "some-updated-slug"
       assert autor.nome == "some updated nome"
       assert autor.foto == "some updated foto"
       assert autor.ocupacao == "some updated ocupacao"
@@ -106,23 +106,32 @@ defmodule Wormboxd.CatalogoTest do
 
     @invalid_attrs %{titulo: nil, sinopse: nil, capa: nil, ano: nil, paginas: nil}
 
+    # list_livros/0 faz preload de :autor e get_livro!/1 de :autor e :generos,
+    # então comparamos por id em vez de comparar os structs.
     test "list_livros/0 returns all livros" do
       livro = livro_fixture()
-      assert Catalogo.list_livros() == [livro]
+      assert Enum.map(Catalogo.list_livros(), & &1.id) == [livro.id]
     end
 
     test "get_livro!/1 returns the livro with given id" do
       livro = livro_fixture()
-      assert Catalogo.get_livro!(livro.id) == livro
+      encontrado = Catalogo.get_livro!(livro.id)
+
+      assert encontrado.id == livro.id
+      assert encontrado.titulo == livro.titulo
+      assert encontrado.autor.id == livro.autor_id
     end
 
     test "create_livro/1 with valid data creates a livro" do
+      autor = autor_fixture()
+
       valid_attrs = %{
         titulo: "some titulo",
         sinopse: "some sinopse",
         capa: "some capa",
         ano: 42,
-        paginas: 42
+        paginas: 42,
+        autor_id: autor.id
       }
 
       assert {:ok, %Livro{} = livro} = Catalogo.create_livro(valid_attrs)
@@ -159,7 +168,7 @@ defmodule Wormboxd.CatalogoTest do
     test "update_livro/2 with invalid data returns error changeset" do
       livro = livro_fixture()
       assert {:error, %Ecto.Changeset{}} = Catalogo.update_livro(livro, @invalid_attrs)
-      assert livro == Catalogo.get_livro!(livro.id)
+      assert Catalogo.get_livro!(livro.id).titulo == livro.titulo
     end
 
     test "delete_livro/1 deletes the livro" do

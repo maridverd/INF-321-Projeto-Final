@@ -244,7 +244,7 @@ defmodule WormboxdWeb.UsuarioAuthTest do
       assert redirected_to(conn) == ~p"/usuarios/log-in"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
-               "You must re-authenticate to access this page."
+               "Entre de novo para continuar."
     end
   end
 
@@ -282,7 +282,7 @@ defmodule WormboxdWeb.UsuarioAuthTest do
       assert redirected_to(conn) == ~p"/usuarios/log-in"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
-               "You must log in to access this page."
+               "Entre na sua conta para continuar."
     end
 
     test "stores the path to redirect to on GET", %{conn: conn} do

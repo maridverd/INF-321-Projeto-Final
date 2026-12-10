@@ -43,3 +43,7 @@ npm-debug.log
 /node_modules/
 /dist/
 /react-legacy/node_modules/
+
+# Playwright (testes end-to-end)
+/playwright-report/
+/test-results/

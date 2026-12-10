@@ -20,12 +20,20 @@ defmodule Wormboxd.EstantesTest do
       assert Estantes.get_item_estante!(item_estante.id) == item_estante
     end
 
-    test "create_item_estante/1 with valid data creates a item_estante" do
-      valid_attrs = %{status: :lendo, progresso: 42}
+    # O app não usa create_item_estante/1: quem põe um livro na estante é
+    # definir_status/3, que recebe o usuário e o livro (as colunas são NOT NULL
+    # e não passam pelo changeset).
+    test "definir_status/3 põe o livro na estante" do
+      usuario = Wormboxd.ContasFixtures.usuario_fixture()
+      livro = Wormboxd.CatalogoFixtures.livro_fixture()
 
-      assert {:ok, %ItemEstante{} = item_estante} = Estantes.create_item_estante(valid_attrs)
+      assert {:ok, %ItemEstante{} = item_estante} =
+               Estantes.definir_status(usuario.id, livro.id, %{status: :lendo, progresso: 42})
+
       assert item_estante.status == :lendo
       assert item_estante.progresso == 42
+      assert item_estante.usuario_id == usuario.id
+      assert item_estante.livro_id == livro.id
     end
 
     test "create_item_estante/1 with invalid data returns error changeset" do

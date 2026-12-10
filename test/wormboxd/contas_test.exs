@@ -58,7 +58,7 @@ defmodule Wormboxd.ContasTest do
     test "validates email when given" do
       {:error, changeset} = Contas.register_usuario(%{email: "not valid"})
 
-      assert %{email: ["must have the @ sign and no spaces"]} = errors_on(changeset)
+      assert %{email: ["E-mail inválido."]} = errors_on(changeset)
     end
 
     test "validates maximum values for email for security" do
@@ -77,13 +77,35 @@ defmodule Wormboxd.ContasTest do
       assert "has already been taken" in errors_on(changeset).email
     end
 
-    test "registers usuarios without password" do
+    # O cadastro do Wormboxd (tela Cadastro.jsx) pede nome, username, telefone e
+    # senha, e não só o e-mail como o phx.gen.auth gera por padrão.
+    test "exige nome, username, telefone e senha" do
+      {:error, changeset} = Contas.register_usuario(%{email: unique_usuario_email()})
+      erros = errors_on(changeset)
+
+      assert Map.has_key?(erros, :nome)
+      assert Map.has_key?(erros, :username)
+      assert Map.has_key?(erros, :telefone)
+      assert Map.has_key?(erros, :password)
+    end
+
+    test "registra o usuário e guarda só o hash da senha" do
       email = unique_usuario_email()
-      {:ok, usuario} = Contas.register_usuario(valid_usuario_attributes(email: email))
+      attrs = valid_usuario_attributes(email: email)
+
+      {:ok, usuario} = Contas.register_usuario(attrs)
+
       assert usuario.email == email
-      assert is_nil(usuario.hashed_password)
-      assert is_nil(usuario.confirmed_at)
+      assert usuario.nome == attrs.nome
+      assert usuario.username == attrs.username
+
+      # a senha em texto não fica no struct nem vai para o banco
       assert is_nil(usuario.password)
+      assert usuario.hashed_password
+      refute usuario.hashed_password == attrs.password
+
+      # quem acabou de se cadastrar ainda não confirmou o e-mail
+      assert is_nil(usuario.confirmed_at)
     end
   end
 
@@ -219,8 +241,8 @@ defmodule Wormboxd.ContasTest do
         })
 
       assert %{
-               password: ["should be at least 12 character(s)"],
-               password_confirmation: ["does not match password"]
+               password: ["A senha precisa ter pelo menos 12 caracteres."],
+               password_confirmation: ["As senhas não coincidem."]
              } = errors_on(changeset)
     end
 
@@ -230,7 +252,7 @@ defmodule Wormboxd.ContasTest do
       {:error, changeset} =
         Contas.update_usuario_password(usuario, %{password: too_long})
 
-      assert "should be at most 72 character(s)" in errors_on(changeset).password
+      assert "A senha pode ter no máximo 72 caracteres." in errors_on(changeset).password
     end
 
     test "updates the password", %{usuario: usuario} do

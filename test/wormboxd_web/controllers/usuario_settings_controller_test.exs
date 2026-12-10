@@ -10,7 +10,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
     test "renders settings page", %{conn: conn} do
       conn = get(conn, ~p"/usuarios/settings")
       response = html_response(conn, 200)
-      assert response =~ "Settings"
+      assert response =~ "Conta e senha"
     end
 
     test "redirects if usuario is not logged in" do
@@ -25,7 +25,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
       assert redirected_to(conn) == ~p"/usuarios/log-in"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
-               "You must re-authenticate to access this page."
+               "Entre de novo para continuar."
     end
   end
 
@@ -45,7 +45,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
       assert get_session(new_password_conn, :usuario_token) != get_session(conn, :usuario_token)
 
       assert Phoenix.Flash.get(new_password_conn.assigns.flash, :info) =~
-               "Password updated successfully"
+               "Senha atualizada."
 
       assert Contas.get_usuario_by_email_and_password(usuario.email, "new valid password")
     end
@@ -61,9 +61,9 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
         })
 
       response = html_response(old_password_conn, 200)
-      assert response =~ "Settings"
-      assert response =~ "should be at least 12 character(s)"
-      assert response =~ "does not match password"
+      assert response =~ "Conta e senha"
+      assert response =~ "A senha precisa ter pelo menos 12 caracteres."
+      assert response =~ "As senhas não coincidem."
 
       assert get_session(old_password_conn, :usuario_token) == get_session(conn, :usuario_token)
     end
@@ -81,7 +81,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
       assert redirected_to(conn) == ~p"/usuarios/settings"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~
-               "A link to confirm your email"
+               "Enviamos um link para o novo e-mail."
 
       assert Contas.get_usuario_by_email(usuario.email)
     end
@@ -94,8 +94,8 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
         })
 
       response = html_response(conn, 200)
-      assert response =~ "Settings"
-      assert response =~ "must have the @ sign and no spaces"
+      assert response =~ "Conta e senha"
+      assert response =~ "E-mail inválido."
     end
   end
 
@@ -125,7 +125,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
       assert redirected_to(conn) == ~p"/usuarios/settings"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~
-               "Email changed successfully"
+               "E-mail trocado."
 
       refute Contas.get_usuario_by_email(usuario.email)
       assert Contas.get_usuario_by_email(email)
@@ -135,7 +135,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
       assert redirected_to(conn) == ~p"/usuarios/settings"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~
-               "Email change link is invalid or it has expired"
+               "O link de troca de e-mail é inválido ou expirou."
     end
 
     test "does not update email with invalid token", %{conn: conn, usuario: usuario} do
@@ -143,7 +143,7 @@ defmodule WormboxdWeb.UsuarioSettingsControllerTest do
       assert redirected_to(conn) == ~p"/usuarios/settings"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~
-               "Email change link is invalid or it has expired"
+               "O link de troca de e-mail é inválido ou expirou."
 
       assert Contas.get_usuario_by_email(usuario.email)
     end

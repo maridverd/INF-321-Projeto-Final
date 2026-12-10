@@ -10,11 +10,19 @@ defmodule Wormboxd.ContasFixtures do
   alias Wormboxd.Contas.Scope
 
   def unique_usuario_email, do: "usuario#{System.unique_integer()}@example.com"
+  def unique_usuario_username, do: "user#{System.unique_integer([:positive])}"
   def valid_usuario_password, do: "hello world!"
 
+  # O cadastro do Wormboxd pede nome, username, telefone e senha (não só o
+  # e-mail, como o phx.gen.auth gera). Os valores abaixo passam por todas as
+  # validações do Usuario.registration_changeset/3.
   def valid_usuario_attributes(attrs \\ %{}) do
     Enum.into(attrs, %{
-      email: unique_usuario_email()
+      email: unique_usuario_email(),
+      nome: "Usuária #{System.unique_integer([:positive])}",
+      username: unique_usuario_username(),
+      telefone: "31999999999",
+      password: valid_usuario_password()
     })
   end
 
@@ -24,7 +32,15 @@ defmodule Wormboxd.ContasFixtures do
       |> valid_usuario_attributes()
       |> Contas.register_usuario()
 
+    # Como o cadastro agora exige senha, todo usuário nasce "não confirmado e
+    # com senha" — e o Contas.login_usuario_by_magic_link/1 recusa essa
+    # combinação (proteção contra session fixation). Zeramos o hash para manter
+    # o cenário que os testes de magic link do phx.gen.auth esperam.
+    # Ver a seção "Mixing magic link and password registration" de
+    # `mix help phx.gen.auth`.
     usuario
+    |> Ecto.Changeset.change(hashed_password: nil)
+    |> Wormboxd.Repo.update!()
   end
 
   def usuario_fixture(attrs \\ %{}) do

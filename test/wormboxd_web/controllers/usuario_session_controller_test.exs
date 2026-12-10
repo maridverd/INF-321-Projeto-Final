@@ -12,9 +12,9 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
     test "renders login page", %{conn: conn} do
       conn = get(conn, ~p"/usuarios/log-in")
       response = html_response(conn, 200)
-      assert response =~ "Log in"
+      assert response =~ "Entrar"
       assert response =~ ~p"/usuarios/register"
-      assert response =~ "Log in with email"
+      assert response =~ "Enviar link de acesso"
     end
 
     test "renders login page with email filled in (sudo mode)", %{conn: conn, usuario: usuario} do
@@ -24,20 +24,20 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
         |> get(~p"/usuarios/log-in")
         |> html_response(200)
 
-      assert html =~ "You need to reauthenticate"
-      refute html =~ "Register"
-      assert html =~ "Log in with email"
+      assert html =~ "Confirme que é você"
+      refute html =~ "Cadastrar"
+      assert html =~ "Enviar link de acesso"
 
-      assert html =~
-               ~s(<input type="email" name="usuario[email]" id="login_form_magic_email" value="#{usuario.email}")
+      assert html =~ ~s(name="usuario[email]")
+      assert html =~ ~s(value="#{usuario.email}")
     end
 
     test "renders login page (email + password)", %{conn: conn} do
       conn = get(conn, ~p"/usuarios/log-in?mode=password")
       response = html_response(conn, 200)
-      assert response =~ "Log in"
+      assert response =~ "Entrar"
       assert response =~ ~p"/usuarios/register"
-      assert response =~ "Log in with email"
+      assert response =~ "Enviar link de acesso"
     end
   end
 
@@ -52,7 +52,7 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
         end)
 
       conn = get(conn, ~p"/usuarios/log-in/#{token}")
-      assert html_response(conn, 200) =~ "Confirm and stay logged in"
+      assert html_response(conn, 200) =~ "Boas-vindas!"
     end
 
     test "renders login page for confirmed usuario", %{conn: conn, usuario: usuario} do
@@ -64,7 +64,7 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
       conn = get(conn, ~p"/usuarios/log-in/#{token}")
       html = html_response(conn, 200)
       refute html =~ "Confirm my account"
-      assert html =~ "Log in"
+      assert html =~ "Entrar"
     end
 
     test "raises error for invalid token", %{conn: conn} do
@@ -72,7 +72,7 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
       assert redirected_to(conn) == ~p"/usuarios/log-in"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
-               "Magic link is invalid or it has expired."
+               "O link de acesso é inválido ou expirou."
     end
   end
 
@@ -91,8 +91,8 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
       # Now do a logged in request and assert on the menu
       conn = get(conn, ~p"/")
       response = html_response(conn, 200)
-      assert response =~ usuario.email
-      assert response =~ ~p"/usuarios/settings"
+      assert response =~ usuario.nome
+      assert response =~ ~p"/configuracoes"
       assert response =~ ~p"/usuarios/log-out"
     end
 
@@ -126,7 +126,7 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
         })
 
       assert redirected_to(conn) == "/foo/bar"
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Welcome back!"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Que bom ver você de volta!"
     end
 
     test "emits error message with invalid credentials", %{conn: conn, usuario: usuario} do
@@ -136,8 +136,8 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
         })
 
       response = html_response(conn, 200)
-      assert response =~ "Log in"
-      assert response =~ "Invalid email or password"
+      assert response =~ "Entrar"
+      assert response =~ "E-mail ou senha incorretos."
     end
   end
 
@@ -148,7 +148,7 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
           "usuario" => %{"email" => usuario.email}
         })
 
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "If your email is in our system"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Se o seu e-mail estiver cadastrado"
       assert Wormboxd.Repo.get_by!(Contas.UsuarioToken, usuario_id: usuario.id).context == "login"
     end
 
@@ -166,8 +166,8 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
       # Now do a logged in request and assert on the menu
       conn = get(conn, ~p"/")
       response = html_response(conn, 200)
-      assert response =~ usuario.email
-      assert response =~ ~p"/usuarios/settings"
+      assert response =~ usuario.nome
+      assert response =~ ~p"/configuracoes"
       assert response =~ ~p"/usuarios/log-out"
     end
 
@@ -183,15 +183,15 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
 
       assert get_session(conn, :usuario_token)
       assert redirected_to(conn) == ~p"/"
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Usuario confirmed successfully."
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Conta confirmada!"
 
       assert Contas.get_usuario!(usuario.id).confirmed_at
 
       # Now do a logged in request and assert on the menu
       conn = get(conn, ~p"/")
       response = html_response(conn, 200)
-      assert response =~ usuario.email
-      assert response =~ ~p"/usuarios/settings"
+      assert response =~ usuario.nome
+      assert response =~ ~p"/configuracoes"
       assert response =~ ~p"/usuarios/log-out"
     end
 
@@ -201,7 +201,7 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
           "usuario" => %{"token" => "invalid"}
         })
 
-      assert html_response(conn, 200) =~ "The link is invalid or it has expired."
+      assert html_response(conn, 200) =~ "O link é inválido ou expirou."
     end
   end
 
@@ -210,14 +210,14 @@ defmodule WormboxdWeb.UsuarioSessionControllerTest do
       conn = conn |> log_in_usuario(usuario) |> delete(~p"/usuarios/log-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :usuario_token)
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Você saiu da sua conta."
     end
 
     test "succeeds even if the usuario is not logged in", %{conn: conn} do
       conn = delete(conn, ~p"/usuarios/log-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :usuario_token)
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Você saiu da sua conta."
     end
   end
 end

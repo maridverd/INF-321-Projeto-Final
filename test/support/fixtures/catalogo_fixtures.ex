@@ -12,7 +12,7 @@ defmodule Wormboxd.CatalogoFixtures do
   @doc """
   Generate a unique autor slug.
   """
-  def unique_autor_slug, do: "some slug#{System.unique_integer([:positive])}"
+  def unique_autor_slug, do: "some-slug-#{System.unique_integer([:positive])}"
 
   @doc """
   Generate a autor.
@@ -48,6 +48,8 @@ defmodule Wormboxd.CatalogoFixtures do
         sinopse: "some sinopse",
         titulo: "some titulo"
       })
+      # livro exige autor (validate_required([:autor_id]) no changeset)
+      |> Map.put_new_lazy(:autor_id, fn -> autor_fixture().id end)
       |> Wormboxd.Catalogo.create_livro()
 
     livro

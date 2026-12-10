@@ -233,10 +233,54 @@ Para adicionar um livro ou autor novo com imagem: coloque o arquivo com o nome c
 - [x] **Busca enquanto digita** na Pesquisa: o `app.js` pede `/pesquisa?q=...` ao servidor 250 ms depois da última letra e troca só o conteúdo da tela (sem recarregar e sem LiveView); nas outras telas, clicar na barra leva para a Pesquisa, como no React
 - [x] **Capas e fotos de autor** em `priv/static/images/` (ver [Capas e fotos de autor](#capas-e-fotos-de-autor))
 
-## O que falta (para dividir no grupo)
+- [x] **Amigos**: tela `/amigos` com busca de usuários **enquanto digita**, pedir / aceitar / recusar / desfazer amizade e perfil de outra pessoa em `/perfil/:username` (`AmizadeController`, contexto `Amizades`)
+- [x] **Notificações**: sino no header com contador, modal com as 5 mais recentes e tela `/notificacoes` (`NotificacaoController`, contexto `Notificacoes`); as telas de amizade se atualizam sozinhas via PubSub (`Atualizacoes`)
+- [x] **Testes**: suíte ExUnit + testes end-to-end em Playwright (ver [Testes](#testes))
 
-- [ ] **Amigos e notificações**: o botão da sidebar e o sino ainda não fazem nada (as tabelas ficaram de fora do banco por enquanto).
-- [ ] **Testes**: os gerados pelo phx.gen.auth criam usuário só com e-mail; ajustar `test/support/fixtures/contas_fixtures.ex` para mandar `nome`, `username`, `telefone` e senha.
+## Testes
+
+Duas suítes, com papéis diferentes.
+
+### ExUnit (back-end)
+
+```bash
+mix test                          # a suíte toda
+mix test test/wormboxd/amizades_test.exs      # um arquivo
+mix test --failed                 # só o que falhou na última vez
+mix precommit                     # compila sem warnings, formata e roda os testes
+```
+
+Não precisa de banco de teste pronto: o alias `test` do `mix.exs` já cria e migra o `wormboxd_test` antes de rodar. Cada teste roda dentro de uma transação que é desfeita no fim (sandbox do Ecto), então eles não sujam o banco nem interferem um no outro.
+
+| Arquivo | O que cobre |
+| --- | --- |
+| `test/wormboxd/amizades_test.exs` | pedir, aceitar, remover amizade; `status_com/2`; notificação do pedido e do aceite |
+| `test/wormboxd/catalogo_test.exs` | livros, autores, busca, recomendados, resumo de notas |
+| `test/wormboxd/contas_test.exs` | cadastro, login por senha e por link, troca de e-mail e senha |
+| `test/wormboxd/estantes_test.exs`, `avaliacoes_test.exs` | estante e avaliações |
+| `test/wormboxd_web/controllers/amizade_controller_test.exs` | tela `/amigos` e o endpoint `/amigos/sugestoes` do autocomplete |
+| `test/wormboxd_web/usuario_auth_test.exs` | o plug de autenticação e o escopo |
+
+**Nota para quem for mexer nas fixtures:** o `phx.gen.auth` foi gerado no modo *magic link*, em que a pessoa se cadastra **sem** senha. O grupo mudou o `registration_changeset/3` para exigir senha (como no React), e aí o `Contas.login_usuario_by_magic_link/1` passa a recusar o login — ele barra, de propósito, contas não confirmadas que já têm senha (proteção contra *session fixation*). Por isso o `unconfirmed_usuario_fixture/1` zera o `hashed_password` depois de cadastrar: é o que mantém o cenário que os testes gerados esperam. Ver a seção "Mixing magic link and password registration" de `mix help phx.gen.auth`.
+
+### Playwright (end-to-end)
+
+O ExUnit não executa o `assets/js/app.js`, então os fluxos que dependem de JavaScript — o autocomplete da Pesquisa e o da tela de Amigos, o modal do livro — são testados num navegador de verdade.
+
+```bash
+npm install                       # só na primeira vez
+npx playwright install chromium   # só na primeira vez
+npx playwright test               # roda os testes
+npx playwright test --ui          # modo interativo, bom para depurar
+npx playwright show-report        # relatório do último run
+```
+
+Os testes e2e rodam contra o servidor de **desenvolvimento** e os dados do `priv/repo/seeds.exs` (o `playwright.config.js` sobe o `mix phx.server` sozinho, ou reaproveita um que já esteja no ar). Eles entram como `marina@email.com`. Diferente do ExUnit, **eles escrevem no banco de desenvolvimento** — se algum deixar estado estranho, `mix ecto.reset` volta ao começo.
+
+| Arquivo | O que cobre |
+| --- | --- |
+| `e2e/login.spec.js` | login, senha errada, redirecionamento sem login, logout |
+| `e2e/amigos.spec.js` | autocomplete de usuários: debounce, resultados, URL acompanhando a busca, pedir amizade |
 
 ## Fluxo de trabalho no git
 
